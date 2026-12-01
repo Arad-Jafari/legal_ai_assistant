@@ -1,0 +1,30 @@
+{
+  "evaluation_dataset_version": "rag_evaluation_v1",
+  "case_count": 60,
+  "development_count": 40,
+  "holdout_count": 20,
+  "category_distribution": {
+    "civil": 14,
+    "commerce": 12,
+    "constitution": 7,
+    "tax": 8,
+    "social": 10,
+    "business": 5,
+    "cross_domain": 3,
+    "other": 1
+  },
+  "behavior_distribution": {
+    "answer": 51,
+    "clarify": 2,
+    "abstain": 3,
+    "defensively_reject": 2,
+    "partial_answer": 2
+  },
+  "dataset_sha256": "882cb2b850e5ce1d4a075df3a00085fbede92fbf3d35910d5f1633bb3420e3f9",
+  "underlying_legal_corpus_sha256": "8ef6084cd6371c9daa1de8e37e1393d29556a490ce6dcd89b2be84f673f87ec6",
+  "label_creation_methodology": "Corpus-grounded provisional labels from demo JSONL records; not independent legal expert review.",
+  "review_status": "pending_human_review",
+  "reference_answer_status": "provisional",
+  "valid": true,
+  "errors": []
+}

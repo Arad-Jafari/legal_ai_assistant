@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaxYar ThinkingJudge Preview</title>
+    <style>
+      @font-face {
+        font-family: Vazirmatn;
+        font-style: normal;
+        font-weight: 400 700;
+        font-display: swap;
+        src: local('Vazirmatn');
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #101216;
+        color: #e8ebef;
+        font-family: Vazirmatn, Tahoma, sans-serif;
+        padding: 24px;
+      }
+      .card {
+        width: min(100%, 28rem);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.85rem;
+        border: 1px solid #2d403c;
+        border-radius: 1.5rem;
+        background: rgba(21, 25, 30, 0.95);
+        padding: 1.5rem 1.35rem;
+        text-align: center;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      }
+      .title { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 2; }
+      .desc { margin: 0; font-size: 0.9rem; line-height: 1.8; color: #a6afb9; }
+      .thinking-judge-svg {
+        width: min(100%, 14rem);
+        height: auto;
+        display: block;
+        overflow: visible;
+        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.32));
+      }
+      .judge-blink {
+        animation: judge-blink 4.8s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      @keyframes judge-blink {
+        0%, 42%, 48%, 85%, 91%, 100% { transform: scaleY(1); }
+        44%, 46% { transform: scaleY(0.08); }
+        87%, 89% { transform: scaleY(0.08); }
+      }
+      .judge-head {
+        animation: judge-head 5s ease-in-out infinite;
+        transform-box: view-box;
+        transform-origin: 160px 100px;
+      }
+      @keyframes judge-head {
+        0%, 100% { transform: rotate(0deg) translateY(0); }
+        50% { transform: rotate(-3deg) translateY(2px); }
+      }
+      .judge-write-arm {
+        animation: judge-write 2.4s ease-in-out infinite;
+        transform-box: view-box;
+        transform-origin: 210px 128px;
+      }
+      @keyframes judge-write {
+        0%, 100% { transform: rotate(-4deg); }
+        50% { transform: rotate(6deg); }
+      }
+      .dots { display: flex; gap: 0.35rem; }
+      .dots span {
+        width: 0.42rem; height: 0.42rem; border-radius: 999px; background: #83c6b0;
+        animation: thinking-dot 1.5s ease-in-out infinite;
+      }
+      .dots span:nth-child(2) { animation-delay: 200ms; }
+      .dots span:nth-child(3) { animation-delay: 400ms; }
+      @keyframes thinking-dot {
+        0%, 80%, 100% { opacity: 0.35; transform: translateY(0); }
+        40% { opacity: 1; transform: translateY(-4.5px); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .judge-blink, .judge-head, .judge-write-arm, .dots span { animation: none !important; }
+        .dots span { opacity: 0.7; }
+      }
+      @media (max-width: 480px) {
+        .thinking-judge-svg { width: 10rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card" role="status" aria-live="polite" aria-busy="true" data-testid="thinking-judge-preview">
+      <!-- Mirrors frontend/src/components/ThinkingJudge.tsx SVG for visual QA -->
+      <svg viewBox="0 0 320 242" class="thinking-judge-svg" role="img" aria-hidden="true">
+        <circle cx="160" cy="112" r="106" fill="#20332e" />
+        <circle cx="160" cy="112" r="106" fill="none" stroke="#31836e" stroke-opacity="0.35" stroke-width="2" />
+        <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M54 42v72" stroke="#d5aa51" stroke-width="3" />
+          <path d="M38 50h32" stroke="#d5aa51" stroke-width="3" />
+          <path d="M54 42c-6-8-14-10-18-8" stroke="#d5aa51" stroke-width="2.5" />
+          <path d="M54 42c6-8 14-10 18-8" stroke="#d5aa51" stroke-width="2.5" />
+          <path d="M36 50v12" stroke="#83c6b0" stroke-width="2" />
+          <path d="M72 50v12" stroke="#83c6b0" stroke-width="2" />
+          <path d="M28 62h16l-8 12z" fill="#d5aa51" stroke="#d5aa51" stroke-width="1" />
+          <path d="M64 62h16l-8 12z" fill="#d5aa51" stroke="#d5aa51" stroke-width="1" />
+          <circle cx="54" cy="42" r="3.5" fill="#83c6b0" stroke="none" />
+        </g>
+        <g>
+          <rect x="116" y="118" width="88" height="52" rx="12" fill="#262b31" />
+          <rect x="126" y="126" width="68" height="9" rx="4" fill="#313640" />
+        </g>
+        <g>
+          <path d="M106 140c12-24 30-36 54-36s42 12 54 36v46c-14 12-32 18-54 18s-40-6-54-18v-46z" fill="#313640" />
+          <path d="M146 112h28v20c-4 5-9 7-14 7s-10-2-14-7v-20z" fill="#f4f6f8" />
+          <path d="M151 116h18v3.5h-18z" fill="#e2e6ea" />
+          <path d="M160 132v40" stroke="#d5aa51" stroke-width="2.5" stroke-linecap="round" />
+        </g>
+        <g class="judge-head">
+          <g fill="#cbd2d8">
+            <ellipse cx="122" cy="86" rx="14" ry="22" />
+            <ellipse cx="198" cy="86" rx="14" ry="22" />
+            <ellipse cx="116" cy="102" rx="10" ry="12" />
+            <ellipse cx="204" cy="102" rx="10" ry="12" />
+            <ellipse cx="124" cy="68" rx="9" ry="11" />
+            <ellipse cx="196" cy="68" rx="9" ry="11" />
+            <path d="M128 52c10-18 54-18 64 0-8-6-20-10-32-10s-24 4-32 10z" />
+          </g>
+          <ellipse cx="160" cy="82" rx="34" ry="36" fill="#e6b797" />
+          <path d="M132 60c8-10 20-14 28-14s20 4 28 14c-10-4-20-6-28-6s-18 2-28 6z" fill="#cbd2d8" />
+          <path d="M140 72c4-3 12-3 16 0" fill="none" stroke="#8f7a68" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M164 72c4-3 12-3 16 0" fill="none" stroke="#8f7a68" stroke-width="2.2" stroke-linecap="round" />
+          <g fill="none" stroke="#2a3038" stroke-width="2.2">
+            <circle cx="146" cy="84" r="9" />
+            <circle cx="174" cy="84" r="9" />
+            <path d="M155 84h10" stroke-linecap="round" />
+            <path d="M137 82h-8" stroke-linecap="round" />
+            <path d="M183 82h8" stroke-linecap="round" />
+          </g>
+          <g class="judge-blink">
+            <ellipse cx="146" cy="84" rx="3.2" ry="3.6" fill="#1a1d22" />
+            <ellipse cx="174" cy="84" rx="3.2" ry="3.6" fill="#1a1d22" />
+            <circle cx="147.2" cy="83" r="0.9" fill="#f5f7fa" />
+            <circle cx="175.2" cy="83" r="0.9" fill="#f5f7fa" />
+          </g>
+          <path d="M150 98c4 5 16 5 20 0" fill="none" stroke="#b8845d" stroke-width="2.2" stroke-linecap="round" />
+          <g>
+            <ellipse cx="160" cy="42" rx="42" ry="10" fill="#1a1e24" />
+            <rect x="128" y="22" width="64" height="24" rx="8" fill="#262b31" />
+            <rect x="132" y="34" width="56" height="5" rx="2" fill="#d5aa51" />
+            <ellipse cx="160" cy="22" rx="28" ry="7" fill="#2f353c" />
+          </g>
+        </g>
+        <g>
+          <path d="M64 176h192c7 0 12 4 12 10v12H52v-12c0-6 5-10 12-10z" fill="#88634a" />
+          <path d="M52 198h216v10c0 4-3 7-7 7H59c-4 0-7-3-7-7v-10z" fill="#594333" />
+          <rect x="78" y="208" width="11" height="18" rx="2" fill="#4a3729" />
+          <rect x="231" y="208" width="11" height="18" rx="2" fill="#4a3729" />
+        </g>
+        <g>
+          <path d="M118 168l42 10 42-10v24l-42 12-42-12v-24z" fill="#3d2f24" />
+          <path d="M118 168l42 10v24l-42-12v-22z" fill="#eee7d6" />
+          <path d="M160 178l42-10v22l-42 12v-24z" fill="#e6decc" />
+          <path d="M160 178v24" stroke="#88634a" stroke-width="1.6" />
+          <path d="M128 180h18M128 186h16" stroke="#c2b79f" stroke-width="1.5" stroke-linecap="round" />
+          <path d="M174 180h18M176 186h16" stroke="#c2b79f" stroke-width="1.5" stroke-linecap="round" />
+        </g>
+        <g>
+          <rect x="246" y="186" width="38" height="13" rx="3" fill="#6b4c37" />
+          <rect x="252" y="182" width="26" height="6" rx="2" fill="#88634a" />
+          <rect x="260" y="154" width="11" height="30" rx="3" fill="#6b4c37" transform="rotate(30 265.5 169)" />
+          <rect x="248" y="148" width="30" height="15" rx="4" fill="#88634a" transform="rotate(30 263 155.5)" />
+          <rect x="252" y="151" width="22" height="4" rx="1" fill="#d5aa51" transform="rotate(30 263 153)" opacity="0.9" />
+        </g>
+        <g>
+          <ellipse cx="108" cy="174" rx="15" ry="9" fill="#e6b797" transform="rotate(-12 108 174)" />
+          <path d="M98 172h16" stroke="#d4a57e" stroke-width="2" stroke-linecap="round" />
+        </g>
+        <g class="judge-write-arm">
+          <path d="M210 128c12 10 20 24 22 36" fill="none" stroke="#313640" stroke-width="14" stroke-linecap="round" />
+          <ellipse cx="232" cy="168" rx="12" ry="8" fill="#e6b797" transform="rotate(24 232 168)" />
+          <path d="M226 172l16 12" stroke="#262b31" stroke-width="3.2" stroke-linecap="round" />
+          <path d="M240 182l4 3" stroke="#d5aa51" stroke-width="2.4" stroke-linecap="round" />
+        </g>
+      </svg>
+      <p class="title">در حال بررسی سؤال شما...</p>
+      <p class="desc">دستیار تکس یار در حال آماده‌سازی پاسخ شماست.</p>
+      <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    </div>
+  </body>
+</html>

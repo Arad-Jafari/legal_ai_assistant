@@ -1,0 +1,106 @@
+"""Qwen chat completions with response validation; no retrieval imports."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from time import perf_counter
+
+from ai.api_client import APIClient, ProviderError
+from config import Settings
+
+
+def models_match(requested: str, returned: str | None) -> bool:
+    if returned is None:
+        return True
+    if not isinstance(returned, str):
+        return False
+    return requested.casefold() == returned.casefold()
+
+
+@dataclass
+class CompletionResult:
+    content: str
+    requested_model: str
+    returned_model: str | None
+    finish_reason: str | None
+    prompt_tokens: int | None
+    completion_tokens: int | None
+    total_tokens: int | None
+    duration_seconds: float
+    truncated: bool
+
+
+class LLMClient:
+    """Low-level chat completion client using generation-specific timeout/retries."""
+
+    def __init__(self, settings: Settings, api: APIClient | None = None):
+        self.settings = settings
+        self.api = api if api is not None else APIClient(
+            settings, timeout=settings.llm_timeout, max_retries=settings.llm_max_retries,
+        )
+        self.usage: list[dict] = []
+
+    def complete(self, messages: list[dict]) -> CompletionResult:
+        if not isinstance(messages, list) or not messages:
+            raise ValueError('messages must be a nonempty list')
+        for message in messages:
+            if not isinstance(message, dict) or message.get('role') not in {'system', 'user', 'assistant'}:
+                raise ValueError('Invalid chat message role or structure')
+            if not isinstance(message.get('content'), str) or not message['content'].strip():
+                raise ValueError('Chat message content must be nonempty text')
+
+        entry = dict(
+            requested_model=self.settings.llm_model, returned_model=None, success=False,
+            prompt_tokens=None, completion_tokens=None, total_tokens=None, finish_reason=None,
+            request_count=len(self.usage) + 1,
+        )
+        started = perf_counter()
+        try:
+            response = self.api.chat_completions(
+                messages,
+                temperature=self.settings.llm_temperature,
+                top_p=self.settings.llm_top_p,
+                max_tokens=self.settings.llm_max_output_tokens,
+            )
+            returned_model = getattr(response, 'model', None)
+            entry['returned_model'] = returned_model
+            usage = getattr(response, 'usage', None)
+            if usage is not None:
+                entry['prompt_tokens'] = getattr(usage, 'prompt_tokens', None)
+                entry['completion_tokens'] = getattr(usage, 'completion_tokens', None)
+                entry['total_tokens'] = getattr(usage, 'total_tokens', None)
+            if not models_match(self.settings.llm_model, returned_model):
+                raise ProviderError(
+                    f"Model identifier mismatch: requested {self.settings.llm_model!r}, "
+                    f"returned {returned_model!r}"
+                )
+            choices = getattr(response, 'choices', None)
+            if not choices:
+                raise ProviderError('Missing response choices')
+            choice = choices[0]
+            finish_reason = getattr(choice, 'finish_reason', None)
+            entry['finish_reason'] = finish_reason
+            message = getattr(choice, 'message', None)
+            content = getattr(message, 'content', None) if message is not None else None
+            if not isinstance(content, str) or not content.strip():
+                raise ProviderError('Empty completion content')
+            truncated = finish_reason == 'length'
+            entry['success'] = not truncated
+            return CompletionResult(
+                content=content,
+                requested_model=self.settings.llm_model,
+                returned_model=returned_model,
+                finish_reason=finish_reason,
+                prompt_tokens=entry['prompt_tokens'],
+                completion_tokens=entry['completion_tokens'],
+                total_tokens=entry['total_tokens'],
+                duration_seconds=perf_counter() - started,
+                truncated=truncated,
+            )
+        except ProviderError:
+            raise
+        finally:
+            entry['duration_seconds'] = perf_counter() - started
+            self.usage.append(entry)
+
+    def close(self):
+        self.api.close()

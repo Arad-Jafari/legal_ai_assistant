@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "fields": [
+    "case_id",
+    "reviewer",
+    "review_date",
+    "claim_support",
+    "answer_correctness",
+    "answer_completeness",
+    "citation_support",
+    "legal_terminology",
+    "persian_readability",
+    "severity",
+    "review_notes",
+    "review_status"
+  ],
+  "rubric": {
+    "0": "incorrect or unsupported",
+    "1": "substantial issues",
+    "2": "partially correct",
+    "3": "mostly correct with minor issues",
+    "4": "fully supported relative to supplied evidence"
+  },
+  "notes": [
+    "Scores measure corpus-grounded support relative to supplied evidence, not independent verification of current Iranian law.",
+    "Unreviewed cases must remain pending_human_review."
+  ]
+}

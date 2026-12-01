@@ -1,0 +1,10 @@
+# Local development / controlled demo overrides.
+# Bind published ports to loopback so Postgres and the Django API are not exposed on LAN/WAN.
+# Frontend public port is also loopback-bound in docker-compose.yml for local demos.
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:5432:5432"
+  backend:
+    ports:
+      - "127.0.0.1:8000:8000"
