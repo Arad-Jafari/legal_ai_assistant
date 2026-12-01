@@ -311,6 +311,11 @@ body {
 }
 
 .app-header {
+  /* Stacking context above chat content so overflowing AccountMenu stays clickable.
+     Root cause: header backdrop-filter creates a context at z-auto; absolute menu
+     (z-50) was painted under later .app-content-row / .chat-scroll hit targets. */
+  position: relative;
+  z-index: 40;
   direction: ltr;
   display: flex;
   flex-shrink: 0;
