@@ -31,13 +31,6 @@ storage/
 *.log
 logs/
 
-# Local RAG corpora (populate volumes / ingest on the server)
-data/raw/*
-data/processed/*
-!data/raw/.gitkeep
-!data/processed/.gitkeep
-!data/evaluation/
-!data/evaluation/**
 
 # Editors / OS / local tooling
 .DS_Store
