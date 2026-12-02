@@ -8,8 +8,35 @@ from rag.legal_reference import fold_legal_text, resolve_law_alias
 from rag.query_processor import normalize_persian_text
 from rag.retrieval_types import BuiltContext, SourceReference
 
-_CITATION_RE = re.compile(r'\[(S\d+)\]')
-_MALFORMED_RE = re.compile(r'\[(S[^\]]*)\]')
+_CITATION_RE = re.compile(r'\[\s*([SsＳｓ][0-9۰-۹٠-٩]+)\s*\]')
+_MALFORMED_RE = re.compile(r'[\[［]+\s*([SsＳｓ][^\]］\n]*)(?:[\]］]+|(?=\n|$))')
+# Persian/Arabic digits are translated before matching; parentheses capture digits.
+_SOURCE_ID_RE = re.compile(r'^[SsＳｓ]([0-9]+)$')
+_DIGIT_MAP = str.maketrans({
+    '۰': '0', '۱': '1', '۲': '2', '۳': '3', '۴': '4',
+    '۵': '5', '۶': '6', '۷': '7', '۸': '8', '۹': '9',
+    '٠': '0', '١': '1', '٢': '2', '٣': '3', '٤': '4',
+    '٥': '5', '٦': '6', '٧': '7', '٨': '8', '٩': '9',
+})
+
+
+def normalize_source_id(token: str | None) -> str | None:
+    """Normalize case/Persian-Arabic digits and optional ASCII brackets only.
+
+    Full-width S/s is formatting-equivalent; full-width/mixed/nested brackets
+    and unsupported digit scripts are rejected, never repaired into valid IDs.
+    """
+    if not isinstance(token, str):
+        return None
+    value = token.strip()
+    if value.startswith('[') and value.endswith(']'):
+        value = value[1:-1].strip()
+    value = value.translate(_DIGIT_MAP)
+    match = _SOURCE_ID_RE.fullmatch(value)
+    if not match:
+        return None
+    # Do not alias an unknown S01 to an application-owned S1.
+    return f'S{match.group(1)}'
 
 # Unambiguous attribution: "ماده N … [Sn]" or "[Sn] … ماده N".
 # Does not treat بند/جزء/تبصره/chunk part numbers as article identifiers.
@@ -42,15 +69,22 @@ class CitationValidation:
 def extract_citations(text: str | None) -> list[str]:
     if not text:
         return []
-    return list(dict.fromkeys(_CITATION_RE.findall(text)))
+    normalized = []
+    for token in _CITATION_RE.findall(text):
+        source_id = normalize_source_id(token)
+        if source_id:
+            normalized.append(source_id)
+    return list(dict.fromkeys(normalized))
 
 
 def extract_malformed_citations(text: str | None) -> list[str]:
     if not text:
         return []
     found = []
-    for token in _MALFORMED_RE.findall(text):
-        if not re.fullmatch(r'S\d+', token):
+    for match in _MALFORMED_RE.finditer(text):
+        token = match.group(1)
+        # A valid-looking substring must not hide a malformed surrounding marker.
+        if _CITATION_RE.fullmatch(match.group(0)) is None or normalize_source_id(token) is None:
             found.append(token)
     return list(dict.fromkeys(found))
 
@@ -75,10 +109,18 @@ def validate_citations(
     included = {block.source_id: block for block in context.blocks if block.included}
     available = [block.source_id for block in context.blocks if block.included]
     answer_citations = extract_citations(answer)
-    declared = list(dict.fromkeys(
-        item.strip() for item in (declared_ids or []) if isinstance(item, str) and item.strip()
-    ))
+    declared: list[str] = []
     errors: list[str] = []
+    for item in (declared_ids or []):
+        if not isinstance(item, str) or not item.strip():
+            errors.append('Declared citation identifiers must be nonempty strings')
+            continue
+        normalized = normalize_source_id(item)
+        if normalized is None:
+            errors.append(f'Malformed declared source identifier: {item.strip()}')
+            continue
+        if normalized not in declared:
+            declared.append(normalized)
     public_fields = {
         'answer': answer or '',
         'clarification_question': clarification_question or '',

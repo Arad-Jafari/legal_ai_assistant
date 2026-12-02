@@ -52,6 +52,9 @@ class LLMClient:
             requested_model=self.settings.llm_model, returned_model=None, success=False,
             prompt_tokens=None, completion_tokens=None, total_tokens=None, finish_reason=None,
             request_count=len(self.usage) + 1,
+            reasoning_tokens=None, reasoning_present=False,
+            prompt_characters=sum(len(message['content']) for message in messages),
+            output_token_budget=self.settings.llm_max_output_tokens,
         )
         started = perf_counter()
         try:
@@ -68,6 +71,8 @@ class LLMClient:
                 entry['prompt_tokens'] = getattr(usage, 'prompt_tokens', None)
                 entry['completion_tokens'] = getattr(usage, 'completion_tokens', None)
                 entry['total_tokens'] = getattr(usage, 'total_tokens', None)
+                details = getattr(usage, 'completion_tokens_details', None)
+                entry['reasoning_tokens'] = getattr(details, 'reasoning_tokens', None)
             if not models_match(self.settings.llm_model, returned_model):
                 raise ProviderError(
                     f"Model identifier mismatch: requested {self.settings.llm_model!r}, "
@@ -81,12 +86,15 @@ class LLMClient:
             entry['finish_reason'] = finish_reason
             message = getattr(choice, 'message', None)
             content = getattr(message, 'content', None) if message is not None else None
+            reasoning = (getattr(message, 'reasoning_content', None)
+                         or getattr(message, 'reasoning', None)) if message is not None else None
+            entry['reasoning_present'] = bool(reasoning)
             # qwen3.6-35b-a3b may emit reasoning_* fields before final content.
             if (not isinstance(content, str) or not content.strip()) and message is not None:
                 reasoning = getattr(message, 'reasoning_content', None) or getattr(message, 'reasoning', None)
                 if isinstance(reasoning, str) and reasoning.strip() and finish_reason == 'length':
                     raise ProviderError(
-                        'Completion truncated during model reasoning; increase LLM_MAX_OUTPUT_TOKENS'
+                        'Completion truncated during model reasoning; no final answer was produced'
                     )
             if not isinstance(content, str) or not content.strip():
                 raise ProviderError('Empty completion content')

@@ -3,6 +3,8 @@ import unittest
 from ai.citation_validator import (
     detect_unambiguous_article_attribution_mismatches,
     extract_citations,
+    extract_malformed_citations,
+    normalize_source_id,
     validate_citations,
     verification_warnings,
 )
@@ -31,6 +33,41 @@ def _context():
 
 
 class CitationValidatorTests(unittest.TestCase):
+    def test_exact_source_id_normalization(self):
+        for token, expected in (
+            ('S1', 'S1'), ('s1', 'S1'), ('S۲', 'S2'), ('S01', 'S01'),
+            ('[S1]', 'S1'), ('S999', 'S999'), ('Ｓ1', 'S1'),
+            ('ｓ۲', 'S2'), ('S٢', 'S2'),
+        ):
+            with self.subTest(token=token):
+                self.assertEqual(normalize_source_id(token), expected)
+        self.assertEqual(extract_citations('normal [S1]'), ['S1'])
+
+    def test_unknown_ids_never_alias_known_ids(self):
+        for identifier in ('S01', 'S999'):
+            with self.subTest(identifier=identifier):
+                result = validate_citations(f'answer [{identifier}]', [identifier],
+                                            _context(), require_citations=True)
+                self.assertFalse(result.valid)
+                self.assertIn(identifier, result.answer_citations)
+                self.assertTrue(any('Unknown' in error for error in result.errors))
+
+    def test_fullwidth_letters_ascii_brackets_are_consistent(self):
+        self.assertEqual(extract_citations('[Ｓ1] [ｓ۲]'), ['S1', 'S2'])
+        self.assertTrue(validate_citations('[Ｓ1] [ｓ۲]', ['Ｓ1', 'ｓ۲'],
+                                          _context(), require_citations=True).valid)
+
+    def test_malformed_brackets_and_digits_cannot_hide_beside_valid_citation(self):
+        for marker in ('［S1］', '［Ｓ１］', '［S1]', '[S1］', '[[S1]]',
+                       '[S1]]', '[S1', '[Ｓbad]', '[S 1]', '[S१]', '[S１]'):
+            with self.subTest(marker=marker):
+                self.assertIsNone(normalize_source_id(marker))
+                self.assertTrue(extract_malformed_citations(marker))
+                result = validate_citations('valid [S1] plus ' + marker, ['S1'],
+                                            _context(), require_citations=True)
+                self.assertFalse(result.valid)
+                self.assertTrue(any('Malformed' in error for error in result.errors))
+
     def test_valid_repeated_and_invalid(self):
         context = _context()
         self.assertEqual(extract_citations('متن [S1] و [S2] و [S1]'), ['S1', 'S2'])

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import re
 
+from ai.citation_validator import normalize_source_id
 from ai.generation_types import MODEL_ANSWER_STATUSES, ParsedModelAnswer
 
 
@@ -84,10 +85,19 @@ def parse_model_answer(content: str) -> ParsedModelAnswer:
         if clarification is not None:
             raise ValueError('insufficient_evidence must not include clarification_question')
 
+    normalized_cited: list[str] = []
+    for item in cited:
+        token = item.strip()
+        normalized = normalize_source_id(token)
+        # Keep unrecognized tokens so citation validation can reject them explicitly.
+        candidate = normalized if normalized is not None else token
+        if candidate not in normalized_cited:
+            normalized_cited.append(candidate)
+
     return ParsedModelAnswer(
         answer_status=status,
         answer=answer.strip() if isinstance(answer, str) else None,
-        cited_source_ids=list(dict.fromkeys(item.strip() for item in cited)),
+        cited_source_ids=normalized_cited,
         limitations=[item.strip() for item in limitations if item.strip()],
         clarification_question=clarification.strip() if isinstance(clarification, str) else None,
     )

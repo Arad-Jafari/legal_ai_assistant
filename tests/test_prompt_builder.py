@@ -61,6 +61,8 @@ class PromptBuilderTests(unittest.TestCase):
         self.assertEqual(built.messages[0]['content'], prompt.text)
         self.assertIn('قرارداد خصوصی؟', built.messages[1]['content'])
         self.assertIn('available_source_ids', built.messages[1]['content'])
+        self.assertIn('omitted_source_ids', built.messages[1]['content'])
+        self.assertNotIn('\n  "', built.messages[1]['content'])
         self.assertIn('civil-00011', built.messages[1]['content'])
         self.assertEqual(built.available_source_ids, ['S1'])
         with self.assertRaises(ValueError):
