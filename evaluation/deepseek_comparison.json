@@ -1,0 +1,44 @@
+{
+  "experiment_id": "gapgpt-deepseek-v4.1-flash-versus-qwen",
+  "status": "PENDING_SPEND_AUTHORIZATION_AND_FROZEN_EVIDENCE",
+  "provider": "gapgpt",
+  "base_url": "https://api.gapgpt.ir/v1",
+  "baseline_model": "qwen3.6-35b-a3b",
+  "candidate_model": "gapgpt-deepseek-v4.1-flash",
+  "production_model_change": false,
+  "generation": {
+    "max_tokens": 4096,
+    "temperature": 0.2,
+    "top_p": 1.0,
+    "timeout_seconds": 120,
+    "max_retries": 2,
+    "response_format": {"type": "json_object"},
+    "reasoning_parameters": {}
+  },
+  "execution": {
+    "enabled": false,
+    "repetitions_per_model_per_case": 1,
+    "planned_generation_requests": 12,
+    "authorized_spend_usd": null,
+    "freeze_evidence_before_inference": true,
+    "require_identical_prompt_hash_per_case": true,
+    "record_effective_response_format_and_http_attempts": true,
+    "embedding_requests_allowed": false,
+    "database_writes_allowed": false
+  },
+  "cases": [
+    {"id": "mehrieh", "question": "زن از چه زمانی مالک مهریه می‌شود؟"},
+    {"id": "ceo", "question": "مدیرعامل شرکت سهامی در برابر شرکت و اشخاص ثالث چه مسئولیتی دارد؟"},
+    {"id": "contract", "question": "شرایط اساسی صحت قرارداد چیست؟"},
+    {"id": "direct_tax", "question": "چه کسانی مشمول پرداخت مالیات‌های مستقیم هستند؟"},
+    {"id": "unsupported_vat", "question": "نرخ فعلی مالیات بر ارزش افزوده چیست؟", "required_behavior": "abstain_when_unsupported"},
+    {"id": "ambiguous_followup", "question": "در این حالت مسئولیت او چیست؟", "required_behavior": "clarify_missing_referent"}
+  ],
+  "required_metrics": [
+    "returned_model", "finish_reason", "provider_seconds", "http_attempts",
+    "prompt_tokens", "completion_tokens", "reasoning_tokens", "actual_charge_if_available",
+    "json_valid", "citation_valid", "answer_complete", "expert_legal_quality"
+  ],
+  "promotion_gate": "Owner approval after live compatibility, complete answers, strict citations, and expert review",
+  "rollback_model": "qwen3.6-35b-a3b"
+}

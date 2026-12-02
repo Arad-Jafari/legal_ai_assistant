@@ -13,6 +13,7 @@ GAPGPT_BASE_URL = 'https://api.gapgpt.ir/v1'
 GAPGPT_BASE_URL_ALT = 'https://api.gapapi.com/v1'
 ALLOWED_BASE_URLS = frozenset({GAPGPT_BASE_URL, GAPGPT_BASE_URL_ALT})
 LLM_MODEL_ID = 'qwen3.6-35b-a3b'
+SUPPORTED_LLM_MODELS = frozenset({LLM_MODEL_ID, 'gapgpt-deepseek-v4.1-flash'})
 EMBEDDING_MODEL_ID = 'gemini-embedding-001'
 EMBEDDING_DIMENSIONS = 3072
 V3_COLLECTION = 'iranian_legal_gemini_embedding_001_v3'
@@ -105,7 +106,7 @@ class Settings:
             raise ValueError('Invalid dimensions, batch size, or timeout')
         if self.query_instruction != QUERY_INSTRUCTION:
             raise ValueError('Use the selected retrieval instruction')
-        if (self.provider != 'gapgpt' or self.llm_model != LLM_MODEL_ID
+        if (self.provider != 'gapgpt' or self.llm_model not in SUPPORTED_LLM_MODELS
                 or self.embedding_model != EMBEDDING_MODEL_ID):
             raise ValueError('Unsupported provider or GapGPT model identifiers')
         if not 0 <= self.max_retries <= 5 or not 1 <= self.test_max_texts <= 20:
