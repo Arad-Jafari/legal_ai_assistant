@@ -97,7 +97,12 @@ def build_chat_messages(question: str, context: BuiltContext, system_prompt: Loa
             'source_id': block.source_id,
             'record_id': block.record_id,
             'law_name': src.law_name,
+            'instrument_label': src.instrument_label,
+            'article_number': src.article_number,
             'article_label': src.article_label or src.article_number,
+            'part': src.part,
+            'parts': src.parts,
+            'review_flags': src.review_flags,
             'legal_status': src.legal_status,
             'requires_review': src.requires_review,
             'text': block.text,
@@ -112,6 +117,10 @@ def build_chat_messages(question: str, context: BuiltContext, system_prompt: Loa
             '(same set; no extras, no omissions). '
             'Never invent IDs like [S99]. Prefer concise answers. '
             'If evidence is insufficient for the asked topic, use insufficient_evidence.'
+            ' For multipart questions, answer only the independently supported parts with '
+            'partial_evidence and name the unsupported parts in limitations. '
+            'Do not infer missing conditions, distinctions, or OCR-damaged legal wording. '
+            'If no material part is supported by relevant readable sources, abstain.'
         ),
         'question': question,
         'evidence_status': context.evidence_status,

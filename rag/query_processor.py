@@ -24,6 +24,7 @@ _DIGIT_MAP = str.maketrans({
 # Drop invisible formatting marks except ZWNJ (U+200C), which can be meaningful.
 _FORMAT_RE = re.compile(r'[\u200b\u200d\u200e\u200f\u202a-\u202e\u2060\ufeff]')
 _SPACE_RE = re.compile(r'\s+')
+_ARABIC_MARKS_RE = re.compile(r'[\u064b-\u065f\u0670\u0640]')
 
 
 @dataclass(frozen=True)
@@ -36,7 +37,10 @@ def normalize_persian_text(text: str) -> str:
     """Normalize script/digit variants without changing legal meaning."""
     if not isinstance(text, str):
         raise ValueError('Input must be nonempty text')
-    value = unicodedata.normalize('NFC', text)
+    # Compatibility forms and optional vowel/tatweel marks commonly occur in
+    # OCR/query input. This never rewrites stored legal documents or embeddings.
+    value = unicodedata.normalize('NFKC', text)
+    value = _ARABIC_MARKS_RE.sub('', value)
     value = _FORMAT_RE.sub('', value)
     value = value.translate(_CHAR_MAP).translate(_DIGIT_MAP)
     value = value.replace('\u00a0', ' ')
