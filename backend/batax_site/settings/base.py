@@ -14,6 +14,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 load_dotenv(PROJECT_ROOT / '.env', override=False)
+load_dotenv(PROJECT_ROOT / '.env.local', override=False)
 
 
 def env_bool(name: str, default: bool = False) -> bool:
@@ -36,6 +37,21 @@ SECRET_KEY = (
 DEBUG = env_bool('DJANGO_DEBUG', env_bool('DEBUG', False))
 APP_ENV = os.getenv('APP_ENV', 'development').strip().lower() or 'development'
 ALLOWED_HOSTS = env_list('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1')
+
+# Vercel injects deployment hostnames; keep same-origin cookie/CSRF working without
+# manually listing every preview URL. Bindings are not used — the SPA calls /api
+# over public rewrites on the shared domain.
+if env_bool('VERCEL', False) or os.getenv('VERCEL') == '1':
+    for host in (
+        os.getenv('VERCEL_URL'),
+        os.getenv('VERCEL_BRANCH_URL'),
+        os.getenv('VERCEL_PROJECT_PRODUCTION_URL'),
+    ):
+        if host and host not in ALLOWED_HOSTS:
+            ALLOWED_HOSTS.append(host)
+    if '.vercel.app' not in ALLOWED_HOSTS:
+        ALLOWED_HOSTS.append('.vercel.app')
+
 
 INSTALLED_APPS = [
     'django.contrib.admin',
@@ -158,23 +174,39 @@ SIMPLE_JWT = {
     'AUTH_HEADER_TYPES': ('Bearer',),
 }
 
-# Same-origin via Nginx in Docker; permissive only for local Vite proxy development.
+# Same-origin via Nginx in Docker / Vercel rewrites; permissive only for local Vite proxy.
 CORS_ALLOWED_ORIGINS = env_list('CORS_ALLOWED_ORIGINS', 'http://localhost:5173,http://127.0.0.1:5173')
 CORS_ALLOW_CREDENTIALS = True
 CSRF_TRUSTED_ORIGINS = env_list(
     'CSRF_TRUSTED_ORIGINS',
     'http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080,http://127.0.0.1:8080',
 )
+if env_bool('VERCEL', False) or os.getenv('VERCEL') == '1':
+    for host in (
+        os.getenv('VERCEL_URL'),
+        os.getenv('VERCEL_BRANCH_URL'),
+        os.getenv('VERCEL_PROJECT_PRODUCTION_URL'),
+    ):
+        if not host:
+            continue
+        origin = host if host.startswith('http') else f'https://{host}'
+        if origin not in CSRF_TRUSTED_ORIGINS:
+            CSRF_TRUSTED_ORIGINS.append(origin)
+        if origin not in CORS_ALLOWED_ORIGINS:
+            CORS_ALLOWED_ORIGINS.append(origin)
+
 CSRF_COOKIE_HTTPONLY = False
 CSRF_COOKIE_SAMESITE = 'Lax'
-CSRF_COOKIE_SECURE = env_bool('COOKIE_SECURE', False)
-SESSION_COOKIE_SECURE = env_bool('COOKIE_SECURE', False)
+# Secure cookies on Vercel HTTPS unless explicitly overridden.
+_cookie_secure_default = env_bool('VERCEL', False) or os.getenv('VERCEL') == '1'
+CSRF_COOKIE_SECURE = env_bool('COOKIE_SECURE', _cookie_secure_default)
+SESSION_COOKIE_SECURE = env_bool('COOKIE_SECURE', _cookie_secure_default)
 SESSION_COOKIE_SAMESITE = 'Lax'
 
 REFRESH_COOKIE_NAME = os.getenv('REFRESH_COOKIE_NAME', 'batax_refresh')
 REFRESH_COOKIE_PATH = '/api/v1/auth/'
 REFRESH_COOKIE_SAMESITE = 'Lax'
-REFRESH_COOKIE_SECURE = env_bool('COOKIE_SECURE', False)
+REFRESH_COOKIE_SECURE = env_bool('COOKIE_SECURE', _cookie_secure_default)
 REFRESH_COOKIE_HTTPONLY = True
 
 TAX_COIN_MESSAGE_COST = int(os.getenv('TAX_COIN_MESSAGE_COST', '100'))

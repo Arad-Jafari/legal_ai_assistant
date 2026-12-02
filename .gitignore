@@ -33,3 +33,5 @@ frontend/dist/
 backend/staticfiles/
 backend/db.sqlite3
 
+.vercel
+.env*
