@@ -1,10 +1,15 @@
-# Local development / controlled demo overrides.
-# Bind published ports to loopback so Postgres and the Django API are not exposed on LAN/WAN.
-# Frontend public port is also loopback-bound in docker-compose.yml for local demos.
+# Local development / controlled demo overrides (auto-merged by Compose when present).
+# On the VPS, run production without this file, e.g.:
+#   docker compose -p taxyar -f docker-compose.yml --env-file .env up -d --build
+#
+# Binds tooling ports to loopback only. Does not use host :3100/:3000/:8080 for DB/API.
+
 services:
-  postgres:
+  taxyar-db:
     ports:
-      - "127.0.0.1:5432:5432"
-  backend:
+      - "127.0.0.1:55432:5432"
+  taxyar-api:
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:58000:8000"
+    environment:
+      APP_ENV: ${APP_ENV:-development}

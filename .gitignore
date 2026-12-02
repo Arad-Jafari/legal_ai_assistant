@@ -5,6 +5,7 @@ env/
 .env
 .env.*
 !.env.example
+!.env.production.example
 __pycache__/
 *.py[cod]
 *$py.class
@@ -34,4 +35,3 @@ backend/staticfiles/
 backend/db.sqlite3
 
 .vercel
-.env*

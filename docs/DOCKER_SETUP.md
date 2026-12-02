@@ -1,60 +1,54 @@
-# Docker setup
+# Docker setup (TaxYar)
+
+Isolated Compose project `taxyar`. Does not use BrandHub host port `3000` or Tivan host port `8080`.
 
 ## Services
 
-- `postgres` — private network, persistent volume
-- `backend` — Django/Gunicorn, mounts `chroma_data`
-- `frontend` — Nginx serving SPA + reverse proxy `/api` `/admin`
+| Service       | Container     | Role                                      |
+|---------------|---------------|-------------------------------------------|
+| `taxyar-db`   | `taxyar-db`   | PostgreSQL 16 (internal network only)     |
+| `taxyar-api`  | `taxyar-api`  | Django / Gunicorn (`APP_PORT`, default 8000) |
+| `taxyar-web`  | `taxyar-web`  | Nginx SPA + reverse proxy `/api` `/admin` |
 
-Public URL (default): `http://127.0.0.1:8080` (loopback-bound for controlled demos)
+Volumes: `taxyar_postgres_data`, `taxyar_chroma_data`  
+Network: `taxyar_net`
 
-Published host ports (override + frontend):
+Public URL (default): `http://SERVER_IP:3100` via `TAXYAR_HTTP_PORT` → container `:80`.
 
-- `127.0.0.1:8080` → frontend nginx
-- `127.0.0.1:8000` → backend (optional host tooling)
-- `127.0.0.1:5432` → Postgres (optional host tooling; keep off LAN/WAN)
+## Production (VPS)
 
-Internal Docker DNS (`postgres`, `backend`) is unchanged.
+Use the base file only so local override ports are not published:
 
-## Commands
+```bash
+cp .env.production.example .env
+# edit secrets, DJANGO_ALLOWED_HOSTS, CSRF/CORS origins
 
-```powershell
-docker compose config --quiet
-docker compose build
-docker compose up -d
-docker compose ps
-docker compose logs backend
-docker compose exec backend python manage.py migrate
-docker compose exec backend python manage.py seed_batax --development
-docker compose exec backend python -m scripts.check_vector_store --require-complete
+docker compose -p taxyar -f docker-compose.yml --env-file .env up -d --build
+docker compose -p taxyar -f docker-compose.yml ps
+curl -fsS http://127.0.0.1:3100/api/health/live/
+curl -fsS http://127.0.0.1:3100/api/health/ready/
 ```
 
-## Chroma migration
+Stop this stack only (never `-v` unless you intend to wipe TaxYar data):
 
-1. Stop host writers and any running `backend` container.
-2. Preflight (no copy, no volume mutation):
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\init_chroma_volume.ps1 -Preflight
+```bash
+docker compose -p taxyar -f docker-compose.yml down
 ```
 
-3. After reviewing the preflight report, execute the copy:
+## Local demo
 
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\init_chroma_volume.ps1 -Execute
+`docker-compose.override.yml` is auto-merged and publishes loopback tooling ports `55432` (Postgres) and `58000` (API):
+
+```bash
+cp .env.example .env
+docker compose -p taxyar up -d --build
+curl -fsS http://127.0.0.1:3100/api/health/live/
 ```
 
-4. Verify inside the backend container (required before claiming success):
+## Chroma / RAG data
 
-```powershell
-docker compose up -d backend
-docker compose exec backend python -m scripts.check_vector_store --require-complete
-```
-
-Expect `stored=2661`, `missing_ids=[]`, `status=COMPLETED`, dims `4096`, metric `cosine`, unchanged dataset/query fingerprints.
-
-The script never re-embeds, never deletes the host DB, and never overwrites a populated Docker volume. Never run `docker compose down -v` casually.
+Processed corpora are not committed. Populate `taxyar_chroma_data` before claiming RAG readiness (see `scripts/init_chroma_volume.ps1` / ingest scripts). Never run `docker compose down -v` casually.
 
 ## Live inference
 
-Set `RAG_LIVE_ENABLED=true` and provide `OPENAI_API_KEY` in `.env`. Do not enable paid calls unintentionally.
+Set `RAG_LIVE_ENABLED=true` and provide `OPENAI_API_KEY` only when paid OpenRouter calls are intentional.

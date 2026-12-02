@@ -37,13 +37,16 @@ App (Vite): `http://localhost:5173` · API proxy to `:8000`
 
 ## Docker
 
-```powershell
-docker compose up -d
+Isolated Compose project `taxyar` on host port **3100** (not BrandHub `3000` / Tivan `8080`).
+
+```bash
+cp .env.example .env   # set DATABASE_PASSWORD and DJANGO_SECRET_KEY
+docker compose -p taxyar -f docker-compose.yml --env-file .env up -d --build
 ```
 
-Frontend: `http://localhost:8080`
+App: `http://localhost:3100` · Health: `http://localhost:3100/api/health/live/`
 
-Internal Docker/Django package names (e.g. `batax_site`, `seed_batax`, coupon `BATAX100`) are preserved intentionally.
+See `docs/DOCKER_SETUP.md`. Internal package names (e.g. `batax_site`, `seed_batax`, coupon `BATAX100`) are preserved intentionally.
 
 ## Brand
 

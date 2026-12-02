@@ -1,61 +1,102 @@
+# TaxYar production Compose stack.
+# Isolated from other host projects (BrandHub :3000, Tivan :8080).
+# Public ingress: HOST ${TAXYAR_HTTP_PORT:-3100} → taxyar-web :80 (nginx).
+#
+# VPS / production (this file only — do not merge the local override):
+#   docker compose -p taxyar -f docker-compose.yml --env-file .env up -d --build
+#
+# Local demo (also loads docker-compose.override.yml automatically if present):
+#   docker compose -p taxyar up -d --build
+
+name: taxyar
+
 services:
-  postgres:
+  taxyar-db:
     image: postgres:16-alpine
+    container_name: taxyar-db
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DATABASE_NAME:-batax}
-      POSTGRES_USER: ${DATABASE_USER:-batax}
+      POSTGRES_DB: ${DATABASE_NAME:-taxyar}
+      POSTGRES_USER: ${DATABASE_USER:-taxyar}
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?DATABASE_PASSWORD is required}
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - taxyar_postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-batax} -d ${DATABASE_NAME:-batax}"]
+      test: ["CMD-SHELL", "pg_isready -U ${DATABASE_USER:-taxyar} -d ${DATABASE_NAME:-taxyar}"]
       interval: 5s
       timeout: 5s
       retries: 10
+      start_period: 10s
     networks:
-      - internal
+      - taxyar_net
+    # DB is internal-only. Do not publish host ports in production.
 
-  backend:
+  taxyar-api:
     build:
       context: .
       dockerfile: backend/Dockerfile
+    container_name: taxyar-api
+    restart: unless-stopped
     env_file:
-      - .env
+      - path: .env
+        required: true
     environment:
-      DATABASE_HOST: postgres
-      DATABASE_PORT: 5432
+      DATABASE_HOST: taxyar-db
+      DATABASE_PORT: "5432"
+      # Internal Gunicorn port. Keep in sync with docker/nginx/default.conf upstream.
+      APP_PORT: ${APP_PORT:-8000}
       CHROMA_PATH: /app/storage/chroma
       DJANGO_SETTINGS_MODULE: batax_site.settings
-      APP_ENV: ${APP_ENV:-development}
+      APP_ENV: ${APP_ENV:-production}
     volumes:
-      - chroma_data:/app/storage/chroma
+      - taxyar_chroma_data:/app/storage/chroma
     depends_on:
-      postgres:
+      taxyar-db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://127.0.0.1:8000/api/health/live/"]
+      # Internal container port (APP_PORT default 8000); not host :3100.
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/api/health/live/"]
       interval: 10s
       timeout: 5s
       retries: 10
+      start_period: 40s
     networks:
-      - internal
-    # Single worker recommended: RAG/Chroma not verified for multi-process sharing.
+      - taxyar_net
+    # Single worker: RAG/Chroma not verified for multi-process sharing.
+    # API is internal-only; public traffic enters via taxyar-web.
 
-  frontend:
+  taxyar-web:
     build:
       context: .
       dockerfile: frontend/Dockerfile
+    container_name: taxyar-web
+    restart: unless-stopped
     depends_on:
-      backend:
+      taxyar-api:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${BATAX_HTTP_PORT:-8080}:80"
+      # Host :3100 → container nginx :80 (not BrandHub :3000 / Tivan :8080).
+      - "${TAXYAR_HTTP_PORT:-3100}:80"
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "wget -qO- http://127.0.0.1:80/api/health/live/ | grep -q ok",
+        ]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
     networks:
-      - internal
+      - taxyar_net
 
 networks:
-  internal:
+  taxyar_net:
+    name: taxyar_net
+    driver: bridge
 
 volumes:
-  postgres_data:
-  chroma_data:
+  taxyar_postgres_data:
+    name: taxyar_postgres_data
+  taxyar_chroma_data:
+    name: taxyar_chroma_data
