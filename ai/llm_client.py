@@ -6,6 +6,7 @@ from time import perf_counter
 
 from ai.api_client import APIClient, ProviderError
 from config import Settings
+from ai.latency import metrics
 
 
 def models_match(requested: str, returned: str | None) -> bool:
@@ -116,6 +117,11 @@ class LLMClient:
         finally:
             entry['duration_seconds'] = perf_counter() - started
             self.usage.append(entry)
+            metrics(prompt_characters=entry['prompt_characters'],
+                    prompt_token_estimate=(entry['prompt_characters'] + 3) // 4,
+                    prompt_tokens=entry['prompt_tokens'], completion_tokens=entry['completion_tokens'],
+                    reasoning_tokens=entry['reasoning_tokens'], total_tokens=entry['total_tokens'],
+                    reasoning_present=entry['reasoning_present'], generation_success=entry['success'])
 
     def close(self):
         self.api.close()

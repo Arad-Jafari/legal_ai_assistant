@@ -1,6 +1,8 @@
 """Bounded legal evidence context for future LLM integration; no generation."""
 from __future__ import annotations
 
+from ai.latency import timed
+
 from time import perf_counter
 
 from rag.retrieval_types import BuiltContext, ContextBlock, RetrievalResponse
@@ -30,6 +32,7 @@ class ContextBuilder:
     def __init__(self, settings):
         self.settings = settings
 
+    @timed('context_construction')
     def build(self, response: RetrievalResponse, *, max_chars: int | None = None,
               max_passages: int | None = None) -> BuiltContext:
         started = perf_counter()

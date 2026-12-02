@@ -1,6 +1,8 @@
 """Strict local parser for model JSON answers."""
 from __future__ import annotations
 
+from ai.latency import timed
+
 import json
 import re
 
@@ -20,6 +22,7 @@ def _strip_optional_fence(text: str) -> str:
     return match.group(1).strip() if match else stripped
 
 
+@timed('json_parsing')
 def parse_model_answer(content: str) -> ParsedModelAnswer:
     """Parse and validate the model JSON object.
 

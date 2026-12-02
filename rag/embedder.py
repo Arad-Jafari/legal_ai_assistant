@@ -1,6 +1,7 @@
 """On-demand single and bounded-batch embedding; never reads datasets."""
 from config import Settings
 from ai.api_client import APIClient, ProviderError
+from ai.latency import metrics
 from rag.similarity import validate_vector
 import logging
 from time import perf_counter
@@ -122,6 +123,8 @@ class Embedder:
                     entry['http_attempts'] = attempts_after - attempts_before
                 entry['duration_seconds'] = perf_counter() - started
                 self.usage.append(entry)
+                metrics(embedding_http_attempts=entry['http_attempts'],
+                        embedding_prompt_tokens=entry['prompt_tokens'], embedding_total_tokens=entry['total_tokens'])
                 logger.info(
                     'Embedding request: requested_model=%s returned_model=%s input_texts=%s '
                     'returned_vectors=%s dimensions=%s success=%s prompt_tokens=%s total_tokens=%s',

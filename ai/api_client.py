@@ -1,8 +1,11 @@
 """GapGPT OpenAI-compatible transport. Constructing a client makes no network requests."""
 from __future__ import annotations
 
+from ai.latency import timed, metrics
+
 import logging
 import uuid
+from time import perf_counter
 from openai import OpenAI, OpenAIError, APIStatusError, APITimeoutError, APIConnectionError
 from config import Settings, ALLOWED_BASE_URLS
 
@@ -40,6 +43,13 @@ class APIClient:
 
     def _count_request(self, _request) -> None:
         self.http_attempts += 1
+        _request.extensions['taxyar_request_started'] = perf_counter()
+        metrics(http_attempt_started=True)
+
+    def _response_headers(self, response) -> None:
+        started = response.request.extensions.get('taxyar_request_started')
+        if started is not None:
+            metrics(http_status=response.status_code, http_headers_seconds=perf_counter() - started)
 
     @property
     def client(self):
@@ -47,12 +57,14 @@ class APIClient:
             if not self.settings.api_key.strip():
                 raise ValueError('GAPGPT_API_KEY is required for live access')
             import httpx
-            self._http = httpx.Client(event_hooks={'request': [self._count_request]}, timeout=self._timeout,
+            self._http = httpx.Client(event_hooks={'request': [self._count_request],
+                                                 'response': [self._response_headers]}, timeout=self._timeout,
                                       follow_redirects=True)
             self._client = OpenAI(api_key=self.settings.api_key, base_url=self.settings.base_url,
                                   timeout=self._timeout, max_retries=self._max_retries, http_client=self._http)
         return self._client
 
+    @timed('embedding_provider_request')
     def embeddings(self, texts: list[str]):
         correlation = str(uuid.uuid4())
         logger.info('gapgpt_embeddings_request correlation_id=%s input_texts=%s model=%s',
@@ -68,6 +80,7 @@ class APIClient:
                            correlation, type(error).__name__)
             raise sanitized_error(error) from None
 
+    @timed('chat_provider_request')
     def chat_completions(self, messages: list[dict], *, temperature: float, top_p: float, max_tokens: int):
         correlation = str(uuid.uuid4())
         logger.info('gapgpt_chat_request correlation_id=%s messages=%s model=%s',

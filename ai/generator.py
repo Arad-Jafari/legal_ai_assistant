@@ -1,6 +1,8 @@
 """Evidence-grounded legal answer generation; does not retrieve or embed."""
 from __future__ import annotations
 
+from ai.latency import timed
+
 from time import perf_counter
 
 from ai.api_client import ProviderError
@@ -143,6 +145,7 @@ class LegalGenerator:
             )
         return None
 
+    @timed('generation')
     def generate(self, request: GenerationRequest) -> GenerationResponse:
         if not isinstance(request.question, str) or not request.question.strip():
             raise ValueError('Generation question must be nonempty text')

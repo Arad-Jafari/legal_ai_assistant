@@ -8,6 +8,8 @@ thread-safe. Treat LegalAssistant as single-request-at-a-time per instance.
 """
 from __future__ import annotations
 
+from ai.latency import traced, timed, request_id as latency_request_id
+
 import logging
 import uuid
 from time import perf_counter
@@ -261,6 +263,7 @@ class LegalAssistant:
         """Construct an assistant bound to the configured persistent collection."""
         return cls(settings=settings, open_store=True)
 
+    @timed('knowledge_base_initialization')
     def _ensure_store(self) -> VectorStore:
         if self._store is not None:
             return self._store
@@ -310,9 +313,10 @@ class LegalAssistant:
             retrieval, generation, configured_embedding_model=self.settings.embedding_model,
         )
 
+    @traced('pipeline')
     def ask(self, question: str | AssistantRequest, **kwargs: Any) -> AssistantResponse:
         """Answer one independent legal question. No conversational memory is retained."""
-        request_id = str(uuid.uuid4())
+        request_id = latency_request_id()
         started = perf_counter()
         timings = PipelineTimings()
         retrieval: RetrievalResponse | None = None

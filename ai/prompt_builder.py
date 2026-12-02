@@ -1,6 +1,8 @@
 """System prompt loading and role-separated chat message construction."""
 from __future__ import annotations
 
+from ai.latency import timed, metrics
+
 import hashlib
 import json
 import re
@@ -41,6 +43,7 @@ def _sha256_utf8(text: str) -> str:
     return hashlib.sha256(text.encode('utf-8')).hexdigest()
 
 
+@timed('system_prompt_loading')
 def load_system_prompt(path: Path) -> LoadedSystemPrompt:
     """Load system prompt text and compute raw-file vs effective fingerprints.
 
@@ -75,6 +78,7 @@ def assert_no_secret_material(text: str, api_key: str = '') -> None:
         raise ValueError('Refusing to include credential-like secret material in generation messages')
 
 
+@timed('prompt_construction')
 def build_chat_messages(question: str, context: BuiltContext, system_prompt: LoadedSystemPrompt,
                         *, max_input_chars: int, warnings: list[str] | None = None,
                         api_key: str = '') -> BuiltMessages:
@@ -127,6 +131,8 @@ def build_chat_messages(question: str, context: BuiltContext, system_prompt: Loa
             # Role markers inside untrusted content are data only; strip leading spoof attempts.
             message['content'] = re.sub(r'(?im)^\s*system\s*:', '[role-marker-ignored]:', message['content'])
     character_count = sum(len(message['content']) for message in messages)
+    metrics(prompt_characters=character_count, prompt_token_estimate=(character_count + 3) // 4,
+            included_sources=len(sources), message_count=len(messages))
     if character_count > max_input_chars:
         raise ValueError(
             f'Generation input exceeds LLM_MAX_INPUT_CHARS ({character_count} > {max_input_chars}); '

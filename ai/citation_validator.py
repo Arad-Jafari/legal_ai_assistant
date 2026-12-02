@@ -1,6 +1,8 @@
 """Validate generated [Sn] citations against application-owned source mappings."""
 from __future__ import annotations
 
+from ai.latency import timed
+
 import re
 from dataclasses import dataclass, field
 
@@ -89,6 +91,7 @@ def extract_malformed_citations(text: str | None) -> list[str]:
     return list(dict.fromkeys(found))
 
 
+@timed('citation_validation')
 def validate_citations(
     answer: str | None,
     declared_ids: list[str],
@@ -230,6 +233,7 @@ def _laws_compatible(claimed_law: str | None, source_law: str | None) -> bool:
     return claimed_fold in source_fold or source_fold in claimed_fold
 
 
+@timed('article_attribution_validation')
 def detect_unambiguous_article_attribution_mismatches(
     answer: str | None,
     context: BuiltContext,

@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import logging
 import threading
+from contextlib import contextmanager
+from ai.latency import traced, timed, span
 from typing import Any, Callable
 
 from django.conf import settings
@@ -27,6 +29,7 @@ def configure_assistant_factory(factory: Callable | None) -> None:
         _assistant_factory = factory
 
 
+@timed('backend_assistant_initialization')
 def _get_assistant():
     global _assistant
     if _assistant is not None:
@@ -40,6 +43,17 @@ def _get_assistant():
     return _assistant
 
 
+@contextmanager
+def _timed_lock():
+    with span('backend_lock_wait'):
+        _lock.acquire()
+    try:
+        yield
+    finally:
+        _lock.release()
+
+
+@traced('backend_rag_total')
 def ask_legal_question(question: str) -> Any:
     """Serialize RAG calls within this process. Does not hold DB locks."""
     if not settings.RAG_LIVE_ENABLED and _assistant_factory is None:
@@ -53,7 +67,7 @@ def ask_legal_question(question: str) -> Any:
             usage=PipelineUsage(),
             timings=PipelineTimings(),
         )
-    with _lock:
+    with _timed_lock():
         assistant = _get_assistant()
         allow_live = bool(settings.RAG_LIVE_ENABLED) or _assistant_factory is not None
         if _assistant_factory is not None:

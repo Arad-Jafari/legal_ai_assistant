@@ -1,4 +1,5 @@
 """Lazy persistent Chroma storage; explicit vectors only, no destructive API."""
+from ai.latency import timed
 import json
 import warnings
 from rag.dataset_loader import canonical
@@ -113,6 +114,7 @@ class VectorStore:
                 yield dict(id=identifier, document=result['documents'][index],
                            metadata=result['metadatas'][index])
 
+    @timed('chromadb_query')
     def query_by_vector(self, embedding, top_k: int, where: dict | None = None):
         """Nearest-neighbor search with an explicit query vector; no writes."""
         if self.collection is None:

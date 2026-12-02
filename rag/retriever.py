@@ -1,6 +1,8 @@
 """Legal retrieval: exact lookup, semantic search, ranking, and evidence status."""
 from __future__ import annotations
 
+from ai.latency import timed
+
 import json
 from time import perf_counter
 
@@ -73,6 +75,7 @@ class LegalRetriever:
         self.embedder = embedder
         self._index = reference_index
 
+    @timed('exact_index_initialization')
     def ensure_index(self) -> ExactReferenceIndex:
         if self._index is not None:
             return self._index
@@ -151,6 +154,7 @@ class LegalRetriever:
             ranking_reason=reason,
         )
 
+    @timed('exact_lookup')
     def _exact_lookup(self, references: list[LegalReference], filters: RetrievalFilters | None) -> dict:
         index = self.ensure_index()
         exact_rows: list[IndexedRecord] = []
@@ -219,6 +223,7 @@ class LegalRetriever:
         search_seconds = perf_counter() - started
         return rows, embed_seconds, search_seconds
 
+    @timed('retrieval_merge_filter_order')
     def _merge_passages(self, exact_rows: list[IndexedRecord], semantic_rows: list[dict],
                         top_k: int, threshold: float | None, warnings: list[str]) -> list[RetrievedPassage]:
         passages: list[RetrievedPassage] = []
@@ -281,6 +286,7 @@ class LegalRetriever:
             return 'CANDIDATE_EVIDENCE_AVAILABLE'
         return 'UNASSESSED'
 
+    @timed('retrieval')
     def retrieve(self, request: RetrievalRequest) -> RetrievalResponse:
         if request.mode not in MODES:
             raise ValueError("mode must be one of: semantic, exact, auto")
