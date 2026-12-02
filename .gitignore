@@ -1,37 +1,51 @@
+# Virtualenvs
 .venv/
 .venv-*/
 venv/
 env/
+
+# Secrets and local env — never commit real .env files
 .env
 .env.*
 !.env.example
 !.env.production.example
+
+# Python
 __pycache__/
 *.py[cod]
 *$py.class
-build/
-dist/
 *.egg-info/
 .pytest_cache/
 .coverage
 htmlcov/
-storage/
 *.sqlite3
+
+# Build / runtime artifacts (must not ship in Git; Docker builds recreate them)
+build/
+dist/
+frontend/node_modules/
+frontend/dist/
+backend/staticfiles/
+backend/db.sqlite3
+storage/
+*.log
+logs/
+
+# Local RAG corpora (populate volumes / ingest on the server)
 data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !data/evaluation/
 !data/evaluation/**
-*.log
-logs/
+
+# Editors / OS / local tooling
 .DS_Store
 Thumbs.db
 .idea/
 .vscode/
-frontend/node_modules/
-frontend/dist/
-backend/staticfiles/
-backend/db.sqlite3
-
 .vercel
+*.pem
+*.key
+credentials.json
+secrets/

@@ -2,6 +2,8 @@
 
 Isolated Compose project `taxyar`. Does not use BrandHub host port `3000` or Tivan host port `8080`.
 
+For the full GitHub → VPS → Docker operational workflow (branches, `/var/www/taxyar`, rollback, Chroma, safety), see **[`DEPLOYMENT.md`](DEPLOYMENT.md)**.
+
 ## Services
 
 | Service       | Container     | Role                                      |
