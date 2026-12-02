@@ -43,6 +43,7 @@ Compose forces non-secret V3 / GapGPT settings even if an older production `.env
 - `EMBEDDING_MODEL=gemini-embedding-001`
 - `EMBEDDING_DIMENSIONS=3072`
 - `LLM_MODEL=qwen3.6-35b-a3b`
+- `LLM_MAX_OUTPUT_TOKENS=4096` (thinking models spend completion budget on reasoning first)
 - `KNOWLEDGE_VERSION=v3`
 - `KNOWLEDGE_SEED_DIR=/app/knowledge_seed/v3`
 - `DATA_PATH=data/processed/legal_rag_all.jsonl`

@@ -59,7 +59,7 @@ class Settings:
     llm_temperature: float = 0.2
     llm_top_p: float = 1.0
     # Thinking models (qwen3.6-35b-a3b) spend completion budget on reasoning first.
-    llm_max_output_tokens: int = 2048
+    llm_max_output_tokens: int = 4096
     llm_max_input_chars: int = 24000
     llm_timeout: float = 120.0
     llm_max_retries: int = 2
@@ -288,7 +288,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         eval_report_path=Path(values.get('EVAL_REPORT_PATH', 'storage/evaluation')),
         llm_temperature=number('LLM_TEMPERATURE', '0.2', float),
         llm_top_p=number('LLM_TOP_P', '1.0', float),
-        llm_max_output_tokens=number('LLM_MAX_OUTPUT_TOKENS', '1500'),
+        llm_max_output_tokens=number('LLM_MAX_OUTPUT_TOKENS', '4096'),
         llm_max_input_chars=number('LLM_MAX_INPUT_CHARS', '24000'),
         llm_timeout=number('LLM_TIMEOUT_SECONDS', '120', float),
         llm_max_retries=number('LLM_MAX_RETRIES', '2'),

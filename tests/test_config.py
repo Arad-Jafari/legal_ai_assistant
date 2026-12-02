@@ -65,7 +65,14 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(settings.dimensions, 3072)
         self.assertEqual(settings.collection_name, 'iranian_legal_gemini_embedding_001_v3')
         self.assertEqual(settings.knowledge_version, 'v3')
+        self.assertEqual(settings.llm_max_output_tokens, 4096)
         self.assertFalse(settings.embedding_query_instruction_enabled)
+
+    def test_llm_max_output_tokens_bounds(self):
+        self.assertEqual(self.load('LLM_MAX_OUTPUT_TOKENS=4096').llm_max_output_tokens, 4096)
+        for content in ('LLM_MAX_OUTPUT_TOKENS=0', 'LLM_MAX_OUTPUT_TOKENS=8193'):
+            with self.subTest(content=content), self.assertRaises(ValueError):
+                self.load(content)
 
     def test_retrieval_settings(self):
         settings = self.load('RETRIEVAL_TOP_K=3\nRETRIEVAL_CANDIDATE_K=10\nRETRIEVAL_MIN_SIMILARITY=')

@@ -136,3 +136,45 @@ class GenerationServiceTests(unittest.TestCase):
         self.assertEqual(rejected.outcome_class, 'application_rejection')
         self.assertTrue(any('clarification_question' in error for error in rejected.validation_errors))
         self.assertEqual(rejected.usage.logical_api_requests, 1)
+
+    def test_nonempty_length_finish_maps_to_incomplete_generation(self):
+        payload = {
+            'answer_status': 'answered',
+            'answer': 'پاسخ ناقص [S1]',
+            'cited_source_ids': ['S1'],
+            'limitations': [],
+            'clarification_question': None,
+        }
+        self.api.chat_completions.return_value = type('R', (), {
+            'model': self.settings.llm_model,
+            'choices': [type('C', (), {'finish_reason': 'length', 'message': type('M', (), {
+                'content': json.dumps(payload, ensure_ascii=False)})()})()],
+            'usage': type('U', (), {'prompt_tokens': 11, 'completion_tokens': 4096, 'total_tokens': 4107})(),
+        })()
+        response = self.generator.generate(GenerationRequest(
+            question='پرسش', context=_context(), evidence_status='CANDIDATE_EVIDENCE_AVAILABLE',
+            allow_generation=True,
+        ))
+        self.assertEqual(response.status, 'INCOMPLETE_GENERATION')
+        self.assertIsNone(response.answer)
+        self.assertEqual(response.finish_reason, 'length')
+
+    def test_reasoning_exhaustion_maps_to_provider_error(self):
+        self.api.chat_completions.return_value = type('R', (), {
+            'model': self.settings.llm_model,
+            'choices': [type('C', (), {
+                'finish_reason': 'length',
+                'message': type('M', (), {
+                    'content': '',
+                    'reasoning_content': 'استدلال بدون خروجی',
+                })(),
+            })()],
+            'usage': type('U', (), {'prompt_tokens': 20, 'completion_tokens': 4096, 'total_tokens': 4116})(),
+        })()
+        response = self.generator.generate(GenerationRequest(
+            question='پرسش', context=_context(), evidence_status='CANDIDATE_EVIDENCE_AVAILABLE',
+            allow_generation=True,
+        ))
+        self.assertEqual(response.status, 'PROVIDER_ERROR')
+        self.assertTrue(any('reasoning' in item.lower() for item in response.limitations))
+        self.assertEqual(self.api.chat_completions.call_args.kwargs['max_tokens'], 4096)

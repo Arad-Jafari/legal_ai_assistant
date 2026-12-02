@@ -64,6 +64,8 @@ services:
       EMBEDDING_QUERY_INSTRUCTION_ENABLED: "false"
       CHROMA_DISTANCE_METRIC: cosine
       LLM_MODEL: qwen3.6-35b-a3b
+      # Thinking models need headroom so reasoning tokens do not exhaust content.
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-4096}
       KNOWLEDGE_VERSION: v3
       KNOWLEDGE_SEED_DIR: /app/knowledge_seed/v3
       CHROMA_RUNTIME_ROOT: /app/storage/chroma

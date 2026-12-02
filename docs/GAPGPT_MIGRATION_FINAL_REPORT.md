@@ -35,7 +35,7 @@ Status: **Code + V3 artifact ready for manual review/commit.** No git commit/pus
 | Measured embedding dims | **3072** |
 | Configurable dims via OpenAI path | Not used (undocumented on GapGPT) |
 
-Note: `qwen3.6-35b-a3b` emits `reasoning` / `reasoning_content` before final `content`. Default `LLM_MAX_OUTPUT_TOKENS` is **2048** so short answers are not truncated into empty content.
+Note: `qwen3.6-35b-a3b` emits `reasoning` / `reasoning_content` before final `content`. Default `LLM_MAX_OUTPUT_TOKENS` is **4096** so reasoning tokens are less likely to exhaust the budget before JSON content is emitted. Nonempty truncated answers still map to `INCOMPLETE_GENERATION`.
 
 ## Dataset / V3 packaging
 

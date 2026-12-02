@@ -61,6 +61,38 @@ class LLMClientTests(unittest.TestCase):
         result = self.client.complete([{'role': 'user', 'content': 'x'}])
         self.assertTrue(result.truncated)
 
+    def test_reasoning_token_exhaustion_empty_content(self):
+        """GapGPT thinking models may return HTTP 200 with empty content after reasoning."""
+        response = NS(
+            model=self.settings.llm_model,
+            choices=[NS(
+                finish_reason='length',
+                message=NS(
+                    content='',
+                    reasoning_content='تحلیل طولانی بدون خروجی نهایی',
+                    reasoning='تحلیل طولانی بدون خروجی نهایی',
+                ),
+            )],
+            usage=NS(prompt_tokens=100, completion_tokens=4096, total_tokens=4196),
+        )
+        self.api.chat_completions.return_value = response
+        with self.assertRaisesRegex(ProviderError, 'truncated during model reasoning'):
+            self.client.complete([{'role': 'user', 'content': 'سؤال حقوقی'}])
+        self.assertFalse(self.client.usage[-1]['success'])
+        self.assertEqual(self.client.usage[-1]['finish_reason'], 'length')
+        kwargs = self.api.chat_completions.call_args.kwargs
+        self.assertEqual(kwargs['max_tokens'], 4096)
+
+    def test_nonempty_length_finish_still_truncated_not_provider_error(self):
+        self.api.chat_completions.return_value = completion(
+            content='{"answer_status":"answered","answer":"ناقص","cited_source_ids":["S1"],'
+                    '"limitations":[],"clarification_question":null}',
+            finish_reason='length',
+        )
+        result = self.client.complete([{'role': 'user', 'content': 'x'}])
+        self.assertTrue(result.truncated)
+        self.assertTrue(result.content.strip())
+
     def test_api_client_sends_json_object_format(self):
         sdk = Mock()
         sdk.chat.completions.create.return_value = completion()
