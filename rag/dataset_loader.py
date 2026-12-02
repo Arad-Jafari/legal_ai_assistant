@@ -4,6 +4,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from ai.latency import timed
 
 
 def canonical(value) -> str:
@@ -39,6 +40,7 @@ class Dataset:
     hashes: dict[str, str]
 
 
+@timed('dataset_validation_fingerprinting')
 def load_dataset(path: Path, expected: int | None = None) -> Dataset:
     raw = Path(path).read_bytes()
     try:

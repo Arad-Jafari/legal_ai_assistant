@@ -16,6 +16,7 @@ class VectorStore:
         self.settings, self.manifest = settings, manifest
         self.client = self.collection = None
 
+    @timed('chromadb_initialization')
     def initialize(self, *, create=True):
         import chromadb
         from chromadb.config import Settings as ChromaSettings
@@ -42,6 +43,7 @@ class VectorStore:
         except Exception:
             raise StoreError('Could not open compatible persistent collection') from None
 
+    @timed('collection_compatibility_validation')
     def check_compatibility(self):
         try:
             actual = json.loads(self.collection.metadata['_ingest_manifest'])

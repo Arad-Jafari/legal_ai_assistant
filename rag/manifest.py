@@ -1,12 +1,14 @@
 """Collection compatibility contract independent of storage APIs."""
 from datetime import datetime, timezone
 from rag.dataset_loader import fingerprint
+from ai.latency import timed
 
 
 def utc_now():
     return datetime.now(timezone.utc).isoformat()
 
 
+@timed('manifest_construction')
 def build_manifest(settings, dataset):
     return dict(
         provider=settings.provider,

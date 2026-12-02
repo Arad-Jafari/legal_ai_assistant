@@ -65,4 +65,4 @@ EXPOSE 8000
 
 # Restore the bundled knowledge base as root, then run migrations and Gunicorn as uid 10001.
 ENTRYPOINT ["/app/docker/kb-entrypoint.sh"]
-CMD ["sh", "-c", "exec gunicorn batax_site.wsgi:application --bind 0.0.0.0:${APP_PORT:-8000} --workers 1 --threads 2 --timeout 180 --graceful-timeout 30 --access-logfile - --error-logfile -"]
+CMD ["sh", "-c", "exec gunicorn batax_site.wsgi:application --config /app/backend/gunicorn_conf.py --bind 0.0.0.0:${APP_PORT:-8000} --workers 1 --threads 2 --timeout 180 --graceful-timeout 30 --access-logfile - --error-logfile -"]

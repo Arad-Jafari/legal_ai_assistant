@@ -76,3 +76,13 @@ def ask_legal_question(question: str) -> Any:
             return assistant.ask(SimpleNamespace(question=question, allow_live=allow_live))
         from ai.pipeline_types import AssistantRequest
         return assistant.ask(AssistantRequest(question=question, allow_live=allow_live))
+
+
+@traced('worker_warmup')
+def warm_assistant() -> bool:
+    """Prepare this worker's existing assistant without paid inference."""
+    if not settings.RAG_LIVE_ENABLED:
+        return False
+    with _timed_lock():
+        _get_assistant()
+    return True

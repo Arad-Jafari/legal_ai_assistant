@@ -4,6 +4,7 @@ from __future__ import annotations
 import importlib.util
 from functools import lru_cache
 from pathlib import Path
+from ai.latency import timed
 
 
 @lru_cache(maxsize=1)
@@ -17,6 +18,7 @@ def load_root_config_module():
     return module
 
 
+@timed('settings_loading')
 def load_rag_settings():
     module = load_root_config_module()
     return module.load_settings()
