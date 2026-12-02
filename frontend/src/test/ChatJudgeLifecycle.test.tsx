@@ -104,7 +104,7 @@ describe('ThinkingJudge request lifecycle', () => {
     await waitFor(() => expect(screen.getByTestId('assistant-message')).toBeInTheDocument())
   })
 
-  it('removes judge after provider failure', async () => {
+  it('removes judge after provider failure and preserves the draft', async () => {
     const user = userEvent.setup()
     vi.spyOn(apiMod, 'api').mockImplementation(async (path: string, options?) => {
       if (path === '/api/v1/conversations/' && options?.method === 'POST') {
@@ -128,6 +128,89 @@ describe('ThinkingJudge request lifecycle', () => {
 
     await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('ارتباط با سرویس هوش مصنوعی برقرار نشد.'))
     expect(screen.queryByTestId('thinking-judge')).not.toBeInTheDocument()
+    expect(screen.getByPlaceholderText(/سؤال حقوقی یا مالی/)).toHaveValue('سؤال ناموفق')
+    expect(screen.queryByTestId('user-message')).not.toBeInTheDocument()
+  })
+
+  it('submits chat with getRandomValues fallback when randomUUID is unavailable', async () => {
+    const user = userEvent.setup()
+    const originalCrypto = globalThis.crypto
+    const getRandomValues = originalCrypto.getRandomValues.bind(originalCrypto)
+    Object.defineProperty(globalThis, 'crypto', {
+      configurable: true,
+      value: { getRandomValues },
+    })
+
+    const messagePosts: unknown[] = []
+    vi.spyOn(apiMod, 'api').mockImplementation(async (path: string, options?) => {
+      if (path === '/api/v1/conversations/' && options?.method === 'POST') {
+        return {
+          id: '66666666-6666-4666-8666-666666666666',
+          title: 'گفتگوی جدید',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }
+      }
+      if (path.includes('/messages/') && options?.method === 'POST') {
+        messagePosts.push(options.json)
+        return {
+          message: messageHistory[1],
+          charged_coins: 100,
+          wallet: { available_balance: 300 },
+        }
+      }
+      return {}
+    })
+
+    try {
+      renderChat('/chat')
+      await waitFor(() => expect(screen.getByPlaceholderText(/سؤال حقوقی یا مالی/)).toBeInTheDocument())
+      await user.type(screen.getByPlaceholderText(/سؤال حقوقی یا مالی/), 'سؤال بدون randomUUID')
+      await user.click(screen.getByRole('button', { name: 'ارسال سؤال' }))
+
+      await waitFor(() => expect(screen.getByTestId('assistant-message')).toBeInTheDocument())
+      expect(messagePosts).toHaveLength(1)
+      const body = messagePosts[0] as { content: string; idempotency_key: string }
+      expect(body.content).toBe('سؤال بدون randomUUID')
+      expect(body.idempotency_key).toMatch(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+      )
+      expect(globalThis.crypto).not.toHaveProperty('randomUUID')
+    } finally {
+      Object.defineProperty(globalThis, 'crypto', {
+        configurable: true,
+        value: originalCrypto,
+      })
+    }
+  })
+
+  it('shows a Persian error and keeps the draft when UUID generation is impossible', async () => {
+    const user = userEvent.setup()
+    const originalCrypto = globalThis.crypto
+    Object.defineProperty(globalThis, 'crypto', {
+      configurable: true,
+      value: undefined,
+    })
+    const apiSpy = vi.spyOn(apiMod, 'api')
+
+    try {
+      renderChat('/chat')
+      await waitFor(() => expect(screen.getByPlaceholderText(/سؤال حقوقی یا مالی/)).toBeInTheDocument())
+      await user.type(screen.getByPlaceholderText(/سؤال حقوقی یا مالی/), 'متن حفظ‌شده')
+      await user.click(screen.getByRole('button', { name: 'ارسال سؤال' }))
+
+      await waitFor(() =>
+        expect(screen.getByRole('alert')).toHaveTextContent(/شناسه امن درخواست/),
+      )
+      expect(screen.getByPlaceholderText(/سؤال حقوقی یا مالی/)).toHaveValue('متن حفظ‌شده')
+      expect(apiSpy).not.toHaveBeenCalled()
+      expect(screen.queryByTestId('thinking-judge')).not.toBeInTheDocument()
+    } finally {
+      Object.defineProperty(globalThis, 'crypto', {
+        configurable: true,
+        value: originalCrypto,
+      })
+    }
   })
 
   it('prevents duplicate submissions while pending', async () => {

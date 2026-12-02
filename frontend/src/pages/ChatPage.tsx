@@ -8,6 +8,7 @@ import { LegalSourcesPanel } from '../components/LegalSourcesPanel'
 import { MessageComposer } from '../components/MessageComposer'
 import { ThinkingJudge } from '../components/ThinkingJudge'
 import { useAuth } from '../hooks/useAuth'
+import { createUuidV4, UuidGenerationError } from '../lib/uuid'
 import {
   api,
   clearPendingQuestion,
@@ -157,6 +158,22 @@ export function ChatPage() {
       setError('موجودی تکس کوین شما کافی نیست.')
       return
     }
+
+    let clientMessageId: string
+    let idempotencyKey: string
+    try {
+      // Generate both IDs before mutating UI so a UUID failure keeps the draft.
+      clientMessageId = createUuidV4()
+      idempotencyKey = createUuidV4()
+    } catch (err) {
+      const message =
+        err instanceof UuidGenerationError
+          ? err.message
+          : 'امکان ایجاد شناسه امن درخواست در این مرورگر وجود ندارد. از اتصال امن (HTTPS) استفاده کنید یا مرورگر را به‌روزرسانی کنید.'
+      setError(message)
+      return
+    }
+
     setError('')
     setSubmitting(true)
     submittingRef.current = true
@@ -165,7 +182,7 @@ export function ChatPage() {
     stickToBottom.current = true
 
     const userMsg: ChatMessage = {
-      id: crypto.randomUUID(),
+      id: clientMessageId,
       role: 'user',
       content,
       status: 'SUBMITTED',
@@ -188,7 +205,8 @@ export function ChatPage() {
         wallet: { available_balance: number }
       }>(`/api/v1/conversations/${cid}/messages/`, {
         method: 'POST',
-        json: { content, idempotency_key: crypto.randomUUID() },
+        // Single key for this attempt — sendLock prevents duplicate posts/charges.
+        json: { content, idempotency_key: idempotencyKey },
       })
 
       setJudgeLeaving(true)
@@ -202,6 +220,9 @@ export function ChatPage() {
     } catch (err) {
       const apiErr = err as ApiError
       setError(apiErr.message || 'ارسال پیام با خطا مواجه شد.')
+      // Preserve composer input and drop the optimistic bubble so retry is clean.
+      setDraft(content)
+      setMessages((prev) => prev.filter((m) => m.id !== userMsg.id))
     } finally {
       submittingRef.current = false
       setSubmitting(false)

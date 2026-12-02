@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
 import { useAuth } from '../hooks/useAuth'
 import { formatNumberFa } from '../lib/format'
+import { createUuidV4, UuidGenerationError } from '../lib/uuid'
 import { api, type ApiError } from '../services/api'
 
 type Preview = {
@@ -46,7 +47,20 @@ export function CheckoutPage() {
   }, [planCode])
 
   const checkout = async () => {
-    if (!preview) return
+    if (!preview || loading) return
+
+    let idempotencyKey: string
+    try {
+      idempotencyKey = createUuidV4()
+    } catch (err) {
+      setError(
+        err instanceof UuidGenerationError
+          ? err.message
+          : 'امکان ایجاد شناسه امن درخواست در این مرورگر وجود ندارد. از اتصال امن (HTTPS) استفاده کنید یا مرورگر را به‌روزرسانی کنید.',
+      )
+      return
+    }
+
     setLoading(true)
     setError('')
     try {
@@ -55,7 +69,7 @@ export function CheckoutPage() {
         json: {
           plan_code: planCode,
           coupon_code: preview.coupon_code || undefined,
-          idempotency_key: crypto.randomUUID(),
+          idempotency_key: idempotencyKey,
         },
       })
       await refreshMe()
