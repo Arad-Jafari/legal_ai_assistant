@@ -9,7 +9,7 @@ from ai.api_client import APIClient, ProviderError
 from ai.llm_client import LLMClient, models_match
 
 
-def completion(content='{"ok":true}', model='qwen/qwen3-30b-a3b-instruct-2507',
+def completion(content='{"ok":true}', model='qwen3.6-35b-a3b',
                finish_reason='stop', usage=True):
     return NS(
         model=model,
@@ -32,7 +32,7 @@ class LLMClientTests(unittest.TestCase):
                                             timeout=120.0, max_retries=2, http_client=unittest.mock.ANY)
 
     def test_successful_completion_and_casefold_model(self):
-        self.api.chat_completions.return_value = completion(model='Qwen/Qwen3-30B-A3B-Instruct-2507')
+        self.api.chat_completions.return_value = completion(model='Qwen3.6-35B-A3B')
         result = self.client.complete([{'role': 'user', 'content': 'سلام'}])
         self.assertFalse(result.truncated)
         self.assertEqual(result.content, '{"ok":true}')
@@ -71,7 +71,7 @@ class LLMClientTests(unittest.TestCase):
                          {'type': 'json_object'})
 
     def test_provider_errors_sanitized(self):
-        request = httpx.Request('POST', 'https://openrouter.ai/api/v1/chat/completions')
+        request = httpx.Request('POST', 'https://api.gapgpt.ir/v1/chat/completions')
         errors = [APIStatusError('secret-body', response=httpx.Response(code, request=request), body=None)
                   for code in (401, 429, 500)]
         errors += [APIConnectionError(request=request), APITimeoutError(request=request)]

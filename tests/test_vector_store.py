@@ -89,7 +89,7 @@ else:
     def test_vector_and_overwrite_rejection(self):
         self.insert()
         metadata = adapt_metadata(self.rows[0], self.dataset, 1)
-        for value in ([1], [0.] * 4096, [float('nan')] * 4096):
+        for value in ([1], [0.] * 3072, [float('nan')] * 3072):
             with self.subTest(first=value[0]), self.assertRaises(ValueError):
                 self.store.upsert_records(['new'], ['text'], [value], [metadata])
         with self.assertRaises(StoreError):

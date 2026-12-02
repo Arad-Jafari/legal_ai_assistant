@@ -1,4 +1,4 @@
-"""Offline restore tests for the versioned knowledge-base snapshot."""
+"""Offline restore tests for versioned knowledge-base snapshots (V3 active, V2 rollback)."""
 import hashlib
 import io
 import json
@@ -8,11 +8,31 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from rag.knowledge_base import V2_COLLECTION, V2_DATASET_SHA256, V2_RECORDS
+from rag.knowledge_base import (
+    V2_COLLECTION,
+    V2_DATASET_SHA256,
+    V2_EMBEDDING_MODEL,
+    V2_RECORDS,
+    V2_VERSION,
+    V3_COLLECTION,
+    V3_DATASET_SHA256,
+    V3_EMBEDDING_MODEL,
+    V3_RECORDS,
+    V3_VERSION,
+)
 from scripts.initialize_knowledge_base import KnowledgeInitError, initialize_knowledge_base
 
 
-def _database(root: Path, *, dataset_sha=V2_DATASET_SHA256, records=V2_RECORDS, collection=V2_COLLECTION):
+def _database(
+    root: Path,
+    *,
+    dataset_sha=V3_DATASET_SHA256,
+    records=V3_RECORDS,
+    collection=V3_COLLECTION,
+    embedding_model=V3_EMBEDDING_MODEL,
+    dimensions=3072,
+    provider='gapgpt',
+):
     root.mkdir(parents=True, exist_ok=True)
     database = root / 'chroma.sqlite3'
     connection = sqlite3.connect(database)
@@ -33,13 +53,14 @@ def _database(root: Path, *, dataset_sha=V2_DATASET_SHA256, records=V2_RECORDS, 
         'dataset_sha256': dataset_sha,
         'dataset_records': records,
         'dataset_filename': 'legal_rag_all.jsonl',
-        'embedding_model': 'qwen/qwen3-embedding-8b',
-        'dimensions': 4096,
+        'embedding_model': embedding_model,
+        'dimensions': dimensions,
         'distance_metric': 'cosine',
+        'provider': provider,
     }
     connection.execute(
         'INSERT INTO collections VALUES (?,?,?,?,?,?)',
-        ('col', collection, 4096, 'db', '{}', '{"vector_index":{"config":{"space":"cosine"}}}'),
+        ('col', collection, dimensions, 'db', '{}', '{"vector_index":{"config":{"space":"cosine"}}}'),
     )
     connection.execute(
         'INSERT INTO collection_metadata (collection_id, key, str_value) VALUES (?,?,?)',
@@ -68,7 +89,20 @@ def _archive_bytes(root: Path) -> bytes:
     return buffer.getvalue()
 
 
-def _seed(directory: Path, payload: bytes, *, parts=False, dataset_sha=V2_DATASET_SHA256, corrupt=False):
+def _seed(
+    directory: Path,
+    payload: bytes,
+    *,
+    version=V3_VERSION,
+    archive_name='chroma_v3.tar.gz',
+    collection=V3_COLLECTION,
+    embedding_model=V3_EMBEDDING_MODEL,
+    dimensions=3072,
+    records=V3_RECORDS,
+    dataset_sha=V3_DATASET_SHA256,
+    parts=False,
+    corrupt=False,
+):
     directory.mkdir(parents=True, exist_ok=True)
     data = bytearray(payload)
     if corrupt:
@@ -79,22 +113,24 @@ def _seed(directory: Path, payload: bytes, *, parts=False, dataset_sha=V2_DATASE
         midpoint = max(1, len(data) // 2)
         chunks = [bytes(data[:midpoint]), bytes(data[midpoint:])]
         for index, chunk in enumerate(chunks):
-            name = f'chroma_v2.tar.gz.part-{index:03d}'
+            name = f'{archive_name}.part-{index:03d}'
             (directory / name).write_bytes(chunk)
             part_rows.append((hashlib.sha256(chunk).hexdigest(), name))
     else:
-        (directory / 'chroma_v2.tar.gz').write_bytes(data)
+        (directory / archive_name).write_bytes(data)
     manifest = {
-        'version': 'v2',
-        'collection': V2_COLLECTION,
+        'version': version,
+        'collection': collection,
         'dataset_sha256': dataset_sha,
-        'records': V2_RECORDS,
-        'archive_name': 'chroma_v2.tar.gz',
+        'records': records,
+        'embedding_model': embedding_model,
+        'dimensions': dimensions,
+        'archive_name': archive_name,
         'archive_sha256': digest,
         'parts': [{'name': name} for _, name in part_rows],
     }
     (directory / 'manifest.json').write_text(json.dumps(manifest), encoding='utf-8')
-    lines = [f'{digest}  chroma_v2.tar.gz', *[f'{digest_}  {name}' for digest_, name in part_rows]]
+    lines = [f'{digest}  {archive_name}', *[f'{digest_}  {name}' for digest_, name in part_rows]]
     (directory / 'SHA256SUMS').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
@@ -113,14 +149,48 @@ class KnowledgeInitTests(unittest.TestCase):
         runtime.mkdir()
         legacy = runtime / 'chroma.sqlite3'
         legacy.write_bytes(b'v1-database')
+        v2_marker = runtime / 'v2'
+        v2_marker.mkdir()
+        (v2_marker / 'kept.txt').write_text('v2-preserved', encoding='utf-8')
         _seed(seed, self.payload, parts=True)
-        first = initialize_knowledge_base(seed, runtime)
-        second = initialize_knowledge_base(seed, runtime)
+        first = initialize_knowledge_base(seed, runtime, version=V3_VERSION)
+        second = initialize_knowledge_base(seed, runtime, version=V3_VERSION)
         self.assertEqual(first['status'], 'initialized')
-        self.assertEqual(first['records'], V2_RECORDS)
+        self.assertEqual(first['records'], V3_RECORDS)
         self.assertTrue(first['legacy_preserved'])
+        self.assertTrue(first['v2_preserved'])
         self.assertEqual(second['status'], 'already_active')
         self.assertEqual(legacy.read_bytes(), b'v1-database')
+        self.assertTrue((runtime / 'v3' / 'activation.json').is_file())
+        self.assertEqual((v2_marker / 'kept.txt').read_text(encoding='utf-8'), 'v2-preserved')
+
+    def test_v2_rollback_seed_still_restores(self):
+        source = self.root / 'v2source'
+        _database(
+            source,
+            collection=V2_COLLECTION,
+            embedding_model=V2_EMBEDDING_MODEL,
+            dimensions=4096,
+            provider='openrouter',
+        )
+        payload = _archive_bytes(source)
+        seed = self.root / 'v2seed'
+        _seed(
+            seed,
+            payload,
+            version=V2_VERSION,
+            archive_name='chroma_v2.tar.gz',
+            collection=V2_COLLECTION,
+            embedding_model=V2_EMBEDDING_MODEL,
+            dimensions=4096,
+            records=V2_RECORDS,
+            dataset_sha=V2_DATASET_SHA256,
+        )
+        runtime = self.root / 'v2runtime'
+        runtime.mkdir()
+        result = initialize_knowledge_base(seed, runtime, version=V2_VERSION)
+        self.assertEqual(result['status'], 'initialized')
+        self.assertEqual(result['version'], V2_VERSION)
         self.assertTrue((runtime / 'v2' / 'activation.json').is_file())
 
     def test_corrupt_missing_and_bad_fingerprint(self):
@@ -128,18 +198,18 @@ class KnowledgeInitTests(unittest.TestCase):
         runtime.mkdir()
         with self.assertRaises(KnowledgeInitError):
             _seed(self.root / 'corrupt', self.payload, corrupt=True)
-            initialize_knowledge_base(self.root / 'corrupt', runtime)
-        self.assertFalse((runtime / 'v2').exists())
+            initialize_knowledge_base(self.root / 'corrupt', runtime, version=V3_VERSION)
+        self.assertFalse((runtime / 'v3').exists())
         with self.assertRaises(KnowledgeInitError):
             _seed(self.root / 'missing', self.payload, parts=True)
-            (self.root / 'missing' / 'chroma_v2.tar.gz.part-001').unlink()
-            initialize_knowledge_base(self.root / 'missing', runtime)
+            (self.root / 'missing' / 'chroma_v3.tar.gz.part-001').unlink()
+            initialize_knowledge_base(self.root / 'missing', runtime, version=V3_VERSION)
         bad = self.root / 'badsource'
         _database(bad, dataset_sha='0' * 64)
         _seed(self.root / 'bad', _archive_bytes(bad))
         with self.assertRaises(KnowledgeInitError):
-            initialize_knowledge_base(self.root / 'bad', runtime)
-        self.assertFalse((runtime / 'v2').exists())
+            initialize_knowledge_base(self.root / 'bad', runtime, version=V3_VERSION)
+        self.assertFalse((runtime / 'v3').exists())
 
     def test_unsafe_path_rejected(self):
         seed = self.root / 'unsafe'
@@ -151,4 +221,4 @@ class KnowledgeInitTests(unittest.TestCase):
             handle.addfile(info, io.BytesIO(content))
         _seed(seed, buffer.getvalue())
         with self.assertRaises(KnowledgeInitError):
-            initialize_knowledge_base(seed, self.root / 'unsafe-volume')
+            initialize_knowledge_base(seed, self.root / 'unsafe-volume', version=V3_VERSION)

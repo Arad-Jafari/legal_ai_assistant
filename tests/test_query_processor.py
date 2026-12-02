@@ -32,11 +32,24 @@ class QueryProcessorTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             process_query('x' * 11, 10)
 
-    def test_instruction_applied_once_via_embedder(self):
+    def test_raw_query_embedding_by_default(self):
         settings = Settings(api_key='')
         api = Mock()
         api.embeddings.return_value = NS(
-            data=[NS(index=0, embedding=[1.0] + [0.0] * 4095)],
+            data=[NS(index=0, embedding=[1.0] + [0.0] * 3071)],
+            model=settings.embedding_model,
+            usage=NS(prompt_tokens=1, total_tokens=1),
+        )
+        Embedder(settings, api).embed_query(process_query('پرسش', 100).normalized)
+        sent = api.embeddings.call_args.args[0][0]
+        self.assertEqual(sent, 'پرسش')
+        self.assertNotIn('Instruct:', sent)
+
+    def test_instruction_applied_when_enabled(self):
+        settings = Settings(api_key='', embedding_query_instruction_enabled=True)
+        api = Mock()
+        api.embeddings.return_value = NS(
+            data=[NS(index=0, embedding=[1.0] + [0.0] * 3071)],
             model=settings.embedding_model,
             usage=NS(prompt_tokens=1, total_tokens=1),
         )

@@ -6,6 +6,7 @@ import json
 import sqlite3
 from pathlib import Path
 
+# --- Legacy V2 (Qwen / OpenRouter) — preserved for rollback only ---
 V2_VERSION = 'v2'
 V2_COLLECTION = 'iranian_legal_qwen3_embedding_8b_v2'
 V2_DATASET_FILENAME = 'legal_rag_all.jsonl'
@@ -16,7 +17,56 @@ V2_EMBEDDING_MODEL = 'qwen/qwen3-embedding-8b'
 V2_DIMENSIONS = 4096
 V2_DISTANCE = 'cosine'
 V1_COLLECTION = 'iranian_legal_qwen3_embedding_8b_v1'
+
+# --- Active V3 (Gemini Embedding via GapGPT) ---
+V3_VERSION = 'v3'
+V3_COLLECTION = 'iranian_legal_gemini_embedding_001_v3'
+V3_DATASET_FILENAME = 'legal_rag_all.jsonl'
+V3_DATASET_SHA256 = V2_DATASET_SHA256
+V3_DATASET_BYTES = V2_DATASET_BYTES
+V3_RECORDS = 3856
+V3_EMBEDDING_MODEL = 'gemini-embedding-001'
+V3_DIMENSIONS = 3072
+V3_DISTANCE = 'cosine'
+V3_PROVIDER = 'gapgpt'
+
+ACTIVE_VERSION = V3_VERSION
+ACTIVE_COLLECTION = V3_COLLECTION
+ACTIVE_DATASET_SHA256 = V3_DATASET_SHA256
+ACTIVE_RECORDS = V3_RECORDS
+ACTIVE_EMBEDDING_MODEL = V3_EMBEDDING_MODEL
+ACTIVE_DIMENSIONS = V3_DIMENSIONS
+ACTIVE_DISTANCE = V3_DISTANCE
+ACTIVE_PROVIDER = V3_PROVIDER
+
 RUNTIME_UID = 10001
+
+VERSION_CONTRACTS = {
+    V2_VERSION: dict(
+        version=V2_VERSION,
+        collection=V2_COLLECTION,
+        dataset_filename=V2_DATASET_FILENAME,
+        dataset_sha256=V2_DATASET_SHA256,
+        records=V2_RECORDS,
+        embedding_model=V2_EMBEDDING_MODEL,
+        dimensions=V2_DIMENSIONS,
+        distance_metric=V2_DISTANCE,
+        provider='openrouter',
+        archive_name='chroma_v2.tar.gz',
+    ),
+    V3_VERSION: dict(
+        version=V3_VERSION,
+        collection=V3_COLLECTION,
+        dataset_filename=V3_DATASET_FILENAME,
+        dataset_sha256=V3_DATASET_SHA256,
+        records=V3_RECORDS,
+        embedding_model=V3_EMBEDDING_MODEL,
+        dimensions=V3_DIMENSIONS,
+        distance_metric=V3_DISTANCE,
+        provider=V3_PROVIDER,
+        archive_name='chroma_v3.tar.gz',
+    ),
+}
 
 
 def sha256_file(path: Path) -> str:
@@ -69,7 +119,6 @@ def inspect_chroma_directory(path: Path) -> dict:
             return {'ok': False, 'reason': 'segment_layout', 'collection': name}
         segment_id = vector_segments[0][0]
         metadata_segment_id = metadata_segments[0][0]
-        # Chroma persists id rows on the metadata segment; HNSW files live under the vector segment.
         records = connection.execute(
             'SELECT COUNT(*) FROM embeddings WHERE segment_id=?',
             (metadata_segment_id,),
@@ -93,21 +142,22 @@ def inspect_chroma_directory(path: Path) -> dict:
         connection.close()
 
 
-def activation_matches(payload: dict | None, inspected: dict) -> bool:
+def activation_matches(payload: dict | None, inspected: dict, *, version: str = ACTIVE_VERSION) -> bool:
+    contract = VERSION_CONTRACTS[version]
     if not payload or not inspected.get('ok'):
         return False
     manifest = inspected.get('manifest') or {}
     return (
-        payload.get('version') == V2_VERSION
-        and payload.get('collection') == V2_COLLECTION
-        and inspected.get('collection') == V2_COLLECTION
-        and inspected.get('records') == V2_RECORDS
-        and inspected.get('dimension') == V2_DIMENSIONS
-        and inspected.get('distance_metric') == V2_DISTANCE
-        and manifest.get('dataset_sha256') == V2_DATASET_SHA256
-        and manifest.get('dataset_records') == V2_RECORDS
-        and manifest.get('embedding_model') == V2_EMBEDDING_MODEL
-        and payload.get('dataset_sha256') == V2_DATASET_SHA256
+        payload.get('version') == contract['version']
+        and payload.get('collection') == contract['collection']
+        and inspected.get('collection') == contract['collection']
+        and inspected.get('records') == contract['records']
+        and inspected.get('dimension') == contract['dimensions']
+        and inspected.get('distance_metric') == contract['distance_metric']
+        and manifest.get('dataset_sha256') == contract['dataset_sha256']
+        and manifest.get('dataset_records') == contract['records']
+        and manifest.get('embedding_model') == contract['embedding_model']
+        and payload.get('dataset_sha256') == contract['dataset_sha256']
     )
 
 
@@ -123,6 +173,7 @@ def lightweight_readiness(chroma_path: Path, dataset_path: Path, *, collection: 
         activation = None
     inspected = inspect_chroma_directory(root)
     manifest = inspected.get('manifest') or {}
+    version = (activation or {}).get('version') or ACTIVE_VERSION
     dataset_ok = dataset.is_file() and (
         dataset.name == (manifest.get('dataset_filename') or dataset.name)
         and dataset.stat().st_size > 0
@@ -132,12 +183,12 @@ def lightweight_readiness(chroma_path: Path, dataset_path: Path, *, collection: 
         and inspected.get('collection') == collection
         and inspected.get('records') == records
         and inspected.get('dimension') == dimensions
-        and inspected.get('distance_metric') == V2_DISTANCE
+        and inspected.get('distance_metric') == ACTIVE_DISTANCE
         and manifest.get('dataset_records') == records
         and manifest.get('embedding_model') == embedding_model
         and manifest.get('dimensions') == dimensions
-        and manifest.get('distance_metric') == V2_DISTANCE
-        and activation_matches(activation, inspected)
+        and manifest.get('distance_metric') == ACTIVE_DISTANCE
+        and activation_matches(activation, inspected, version=version)
     )
     ready = dataset_ok and contract_ok
     return {
@@ -147,4 +198,5 @@ def lightweight_readiness(chroma_path: Path, dataset_path: Path, *, collection: 
         'records': records if ready else None,
         'embedding_model': embedding_model if ready else None,
         'dimensions': dimensions if ready else None,
+        'version': version if ready else None,
     }

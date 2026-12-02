@@ -12,7 +12,7 @@ class SmokeTests(unittest.TestCase):
         rows = select_records(ROOT / 'data/processed/legal_rag_demo_candidates.jsonl')
         vectors = [[float(i == j) for j in range(5)] for i in range(5)]
         engine = Mock()
-        engine.embed_document.return_value = [1.0] * 4096
+        engine.embed_document.return_value = [1.0] * 3072
         engine.embed_documents.return_value = vectors
         engine.usage = []
         for expected_result, queries in ((True, [vectors[0], vectors[2]]),
@@ -55,7 +55,7 @@ class SmokeTests(unittest.TestCase):
 
         def fake_run(*_args, **_kwargs):
             raise ProviderError(
-                "Model identifier mismatch: requested 'qwen/qwen3-embedding-8b', "
+                "Model identifier mismatch: requested 'gemini-embedding-001', "
                 "returned 'Qwen/Qwen3-Embedding-8B'"
             )
 

@@ -1,4 +1,4 @@
-"""Explicit, side-effect-free configuration loading for Phase 2–6."""
+"""Explicit, side-effect-free configuration loading for TaxYar RAG (GapGPT)."""
 from dataclasses import dataclass, field
 import os
 from pathlib import Path
@@ -9,30 +9,38 @@ QUERY_INSTRUCTION = ('Given a question about Iranian civil, commercial, constitu
                      'business, or social security law, retrieve the most relevant legal provisions, '
                      'articles, clauses, and regulatory passages that can answer the question.')
 
+GAPGPT_BASE_URL = 'https://api.gapgpt.ir/v1'
+GAPGPT_BASE_URL_ALT = 'https://api.gapapi.com/v1'
+ALLOWED_BASE_URLS = frozenset({GAPGPT_BASE_URL, GAPGPT_BASE_URL_ALT})
+LLM_MODEL_ID = 'qwen3.6-35b-a3b'
+EMBEDDING_MODEL_ID = 'gemini-embedding-001'
+EMBEDDING_DIMENSIONS = 3072
+V3_COLLECTION = 'iranian_legal_gemini_embedding_001_v3'
+
 
 @dataclass(frozen=True)
 class Settings:
     api_key: str = field(repr=False)
-    base_url: str = 'https://openrouter.ai/api/v1'
-    llm_model: str = 'qwen/qwen3-30b-a3b-instruct-2507'
-    embedding_model: str = 'qwen/qwen3-embedding-8b'
-    dimensions: int = 4096
-    batch_size: int = 16
+    base_url: str = GAPGPT_BASE_URL
+    llm_model: str = LLM_MODEL_ID
+    embedding_model: str = EMBEDDING_MODEL_ID
+    dimensions: int = EMBEDDING_DIMENSIONS
+    batch_size: int = 8
     timeout: float = 60.0
     query_instruction: str = QUERY_INSTRUCTION
     app_name: str = 'TaxYar'
     environment: str = 'development'
     debug: bool = True
-    provider: str = 'openrouter'
+    provider: str = 'gapgpt'
     max_retries: int = 3
     test_max_texts: int = 20
-    chroma_path: Path = ROOT / 'storage/chroma/v2'
-    collection_name: str = 'iranian_legal_qwen3_embedding_8b_v2'
+    chroma_path: Path = ROOT / 'storage/chroma/v3'
+    collection_name: str = V3_COLLECTION
     data_path: Path = ROOT / 'data/processed/legal_rag_all.jsonl'
     full_data_path: Path = ROOT / 'data/processed/legal_rag_all.jsonl'
     log_level: str = 'INFO'
     distance_metric: str = 'cosine'
-    ingest_batch_size: int = 16
+    ingest_batch_size: int = 8
     ingest_expected_records: int = 3856
     ingest_schema_version: int = 1
     ingest_log_path: Path = ROOT / 'storage/ingestion'
@@ -50,7 +58,8 @@ class Settings:
     eval_report_path: Path = ROOT / 'storage/evaluation'
     llm_temperature: float = 0.2
     llm_top_p: float = 1.0
-    llm_max_output_tokens: int = 1500
+    # Thinking models (qwen3.6-35b-a3b) spend completion budget on reasoning first.
+    llm_max_output_tokens: int = 2048
     llm_max_input_chars: int = 24000
     llm_timeout: float = 120.0
     llm_max_retries: int = 2
@@ -80,22 +89,25 @@ class Settings:
     rag_eval_pilot_max_cases: int = 6
     rag_experiment_max_embedding_requests: int = 40
     rag_experiment_max_generation_requests: int = 24
-    cost_embedding_input_per_1m: float = 0.01
+    cost_embedding_input_per_1m: float = 0.15
     cost_llm_input_per_1m: float = 0.10
-    cost_llm_output_per_1m: float = 0.30
+    cost_llm_output_per_1m: float = 0.90
     cost_currency: str = 'USD'
+    knowledge_version: str = 'v3'
+    embedding_query_instruction_enabled: bool = False
 
     def __post_init__(self):
-        if self.base_url != 'https://openrouter.ai/api/v1':
-            raise ValueError('This phase supports the OpenRouter HTTPS endpoint only')
+        if self.base_url.rstrip('/') not in {url.rstrip('/') for url in ALLOWED_BASE_URLS}:
+            raise ValueError('This build supports GapGPT HTTPS endpoints only')
         if not self.llm_model.strip() or not self.embedding_model.strip():
             raise ValueError('Model identifiers must not be empty')
-        if self.dimensions != 4096 or self.batch_size < 1 or not 0 < self.timeout <= 300:
+        if self.dimensions != EMBEDDING_DIMENSIONS or self.batch_size < 1 or not 0 < self.timeout <= 300:
             raise ValueError('Invalid dimensions, batch size, or timeout')
         if self.query_instruction != QUERY_INSTRUCTION:
-            raise ValueError('Use the selected Phase 2 retrieval instruction')
-        if self.provider != 'openrouter' or self.llm_model != 'qwen/qwen3-30b-a3b-instruct-2507' or self.embedding_model != 'qwen/qwen3-embedding-8b':
-            raise ValueError('Unsupported provider or Qwen model identifiers')
+            raise ValueError('Use the selected retrieval instruction')
+        if (self.provider != 'gapgpt' or self.llm_model != LLM_MODEL_ID
+                or self.embedding_model != EMBEDDING_MODEL_ID):
+            raise ValueError('Unsupported provider or GapGPT model identifiers')
         if not 0 <= self.max_retries <= 5 or not 1 <= self.test_max_texts <= 20:
             raise ValueError('Retries must be 0..5 and smoke test limit 1..20')
         if type(self.debug) is not bool:
@@ -105,7 +117,7 @@ class Settings:
         if self.log_level not in {'DEBUG', 'INFO', 'WARNING', 'ERROR', 'CRITICAL'}:
             raise ValueError('Invalid logging level')
         if self.distance_metric != 'cosine':
-            raise ValueError('Phase 3 requires cosine distance')
+            raise ValueError('Cosine distance is required')
         if any(type(n) is not int or n < 1 for n in
                (self.ingest_batch_size, self.ingest_expected_records, self.ingest_schema_version)):
             raise ValueError('Ingestion counts and schema version must be positive integers')
@@ -189,6 +201,10 @@ class Settings:
             object.__setattr__(self, name, float(value))
         if not self.cost_currency.strip():
             raise ValueError('COST_CURRENCY must be nonempty')
+        if self.knowledge_version != 'v3':
+            raise ValueError('Active knowledge version must be v3 for this build')
+        if type(self.embedding_query_instruction_enabled) is not bool:
+            raise ValueError('EMBEDDING_QUERY_INSTRUCTION_ENABLED must be a boolean')
         for name in ('chroma_path', 'data_path', 'full_data_path', 'ingest_log_path', 'ingest_report_path',
                      'eval_path', 'eval_report_path', 'llm_system_prompt_path', 'generation_report_path',
                      'pipeline_report_path', 'rag_eval_path', 'rag_eval_report_path',
@@ -199,6 +215,7 @@ class Settings:
             raise ValueError('Ingestion report must be a separate JSON file')
         if self.llm_system_prompt_path.suffix.lower() != '.txt':
             raise ValueError('LLM_SYSTEM_PROMPT_PATH must be a .txt file')
+        object.__setattr__(self, 'base_url', self.base_url.rstrip('/'))
 
 
 def load_settings(env_file: Path | None = None) -> Settings:
@@ -226,28 +243,33 @@ def load_settings(env_file: Path | None = None) -> Settings:
         except (ValueError, TypeError):
             raise ValueError('RETRIEVAL_MIN_SIMILARITY must be a valid number or empty') from None
 
+    # Prefer GapGPT-specific credentials. OPENAI_* remains as a compatibility alias only
+    # when AI_PROVIDER is gapgpt — never as an OpenRouter production path.
+    api_key = (values.get('GAPGPT_API_KEY') or values.get('OPENAI_API_KEY') or '').strip()
+    base_url = values.get('GAPGPT_BASE_URL') or values.get('OPENAI_BASE_URL') or defaults.base_url
+
     return Settings(
-        api_key=values.get('OPENAI_API_KEY') or '',
-        base_url=values.get('OPENAI_BASE_URL', defaults.base_url),
+        api_key=api_key,
+        base_url=base_url,
         llm_model=values.get('LLM_MODEL', defaults.llm_model),
         embedding_model=values.get('EMBEDDING_MODEL', defaults.embedding_model),
-        dimensions=number('EMBEDDING_DIMENSIONS', '4096'),
-        batch_size=number('EMBEDDING_BATCH_SIZE', '16'),
+        dimensions=number('EMBEDDING_DIMENSIONS', str(EMBEDDING_DIMENSIONS)),
+        batch_size=number('EMBEDDING_BATCH_SIZE', '8'),
         timeout=number('API_TIMEOUT_SECONDS', '60', float),
         query_instruction=values.get('QUERY_INSTRUCTION', defaults.query_instruction),
         app_name=values.get('APP_NAME', defaults.app_name),
         environment=values.get('APP_ENV', defaults.environment),
         debug=boolean(values.get('DEBUG', 'true')),
-        provider=values.get('AI_PROVIDER', 'openrouter'),
+        provider=values.get('AI_PROVIDER', 'gapgpt'),
         max_retries=number('API_MAX_RETRIES', '3'),
         test_max_texts=number('EMBEDDING_TEST_MAX_TEXTS', '20'),
-        chroma_path=Path(values.get('CHROMA_PATH', 'storage/chroma/v2')),
+        chroma_path=Path(values.get('CHROMA_PATH', 'storage/chroma/v3')),
         collection_name=values.get('COLLECTION_NAME', defaults.collection_name),
         data_path=Path(values.get('DATA_PATH', 'data/processed/legal_rag_all.jsonl')),
         full_data_path=Path(values.get('FULL_DATA_PATH', 'data/processed/legal_rag_all.jsonl')),
         log_level=values.get('LOG_LEVEL', 'INFO'),
         distance_metric=values.get('CHROMA_DISTANCE_METRIC', 'cosine'),
-        ingest_batch_size=number('INGEST_BATCH_SIZE', '16'),
+        ingest_batch_size=number('INGEST_BATCH_SIZE', '8'),
         ingest_expected_records=number('INGEST_EXPECTED_RECORDS', '3856'),
         ingest_schema_version=number('INGEST_SCHEMA_VERSION', '1'),
         ingest_log_path=Path(values.get('INGEST_LOG_PATH', 'storage/ingestion')),
@@ -298,8 +320,12 @@ def load_settings(env_file: Path | None = None) -> Settings:
         rag_eval_pilot_max_cases=number('RAG_EVAL_PILOT_MAX_CASES', '6'),
         rag_experiment_max_embedding_requests=number('RAG_EXPERIMENT_MAX_EMBEDDING_REQUESTS', '40'),
         rag_experiment_max_generation_requests=number('RAG_EXPERIMENT_MAX_GENERATION_REQUESTS', '24'),
-        cost_embedding_input_per_1m=number('COST_EMBEDDING_INPUT_PER_1M', '0.01', float),
+        cost_embedding_input_per_1m=number('COST_EMBEDDING_INPUT_PER_1M', '0.15', float),
         cost_llm_input_per_1m=number('COST_LLM_INPUT_PER_1M', '0.10', float),
-        cost_llm_output_per_1m=number('COST_LLM_OUTPUT_PER_1M', '0.30', float),
+        cost_llm_output_per_1m=number('COST_LLM_OUTPUT_PER_1M', '0.90', float),
         cost_currency=values.get('COST_CURRENCY', defaults.cost_currency),
+        knowledge_version=values.get('KNOWLEDGE_VERSION', 'v3'),
+        embedding_query_instruction_enabled=boolean(
+            values.get('EMBEDDING_QUERY_INSTRUCTION_ENABLED', 'false'),
+            'EMBEDDING_QUERY_INSTRUCTION_ENABLED'),
     )

@@ -21,7 +21,7 @@
     "partial_answer": 2
   },
   "dataset_sha256": "882cb2b850e5ce1d4a075df3a00085fbede92fbf3d35910d5f1633bb3420e3f9",
-  "underlying_legal_corpus_sha256": "8ef6084cd6371c9daa1de8e37e1393d29556a490ce6dcd89b2be84f673f87ec6",
+  "underlying_legal_corpus_sha256": "3776c0b5560e6d07c0a2469903ba9f8279f99954c61685e12d17cebdc10ad07b",
   "label_creation_methodology": "Corpus-grounded provisional labels from demo JSONL records; not independent legal expert review.",
   "review_status": "pending_human_review",
   "reference_answer_status": "provisional",

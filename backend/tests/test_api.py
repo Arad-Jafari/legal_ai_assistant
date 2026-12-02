@@ -289,8 +289,8 @@ class BaTaxAPITests(TestCase):
                 'dataset': True,
                 'collection': 'iranian_legal_qwen3_embedding_8b_v2',
                 'records': 3856,
-                'embedding_model': 'qwen/qwen3-embedding-8b',
-                'dimensions': 4096,
+                'embedding_model': 'gemini-embedding-001',
+                'dimensions': 3072,
             },
         ):
             ready = self.client.get('/api/health/ready/')

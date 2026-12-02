@@ -1,9 +1,9 @@
 # TaxYar Django/Gunicorn API image (multi-stage).
 # Context must be the repository root.
 #
-# Production ArvanCloud mirror: keep V2 init changes and override only the base image, e.g.
+# Production ArvanCloud mirror: keep V3 knowledge-seed COPY and override only the base image, e.g.
 #   docker compose build --build-arg BASE_IMAGE=docker.arvancloud.ir/library/python:3.12-slim
-# Do not replace this file with an old backup that lacks the knowledge-seed COPY / entrypoint.
+# Do not replace this file with an old backup that lacks knowledge_seed/v2+v3 or kb-entrypoint.
 
 ARG BASE_IMAGE=python:3.12-slim
 FROM ${BASE_IMAGE} AS builder
@@ -50,6 +50,7 @@ COPY scripts /app/scripts
 COPY data/processed /app/data/processed
 COPY data/evaluation /app/data/evaluation
 COPY deployment/knowledge/v2 /app/knowledge_seed/v2
+COPY deployment/knowledge/v3 /app/knowledge_seed/v3
 COPY docker/kb-entrypoint.sh /app/docker/kb-entrypoint.sh
 COPY backend /app/backend
 

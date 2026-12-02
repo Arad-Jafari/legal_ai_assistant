@@ -8,9 +8,13 @@ from time import perf_counter
 logger = logging.getLogger(__name__)
 
 
-def format_query(query: str) -> str:
+def format_query(query: str, *, use_instruction: bool = False) -> str:
+    """Format a retrieval query. Gemini Embedding 001 uses raw text by default."""
+    text = _text(query)
+    if not use_instruction:
+        return text
     from config import QUERY_INSTRUCTION
-    return f'Instruct: {QUERY_INSTRUCTION}\nQuery: {_text(query)}'
+    return f'Instruct: {QUERY_INSTRUCTION}\nQuery: {text}'
 
 
 def _text(value: str) -> str:
@@ -135,7 +139,8 @@ class Embedder:
 
     def embed_query(self, query: str) -> list[float]:
         query = _text(query)
-        return self.embed_text(format_query(query))
+        return self.embed_text(format_query(
+            query, use_instruction=self.settings.embedding_query_instruction_enabled))
 
     def close(self) -> None:
         self.api.close()

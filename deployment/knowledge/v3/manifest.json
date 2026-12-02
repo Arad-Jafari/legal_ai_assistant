@@ -1,0 +1,27 @@
+{
+  "version": "v3",
+  "provider": "gapgpt",
+  "collection": "iranian_legal_gemini_embedding_001_v3",
+  "dataset_filename": "legal_rag_all.jsonl",
+  "dataset_sha256": "3776c0b5560e6d07c0a2469903ba9f8279f99954c61685e12d17cebdc10ad07b",
+  "records": 3856,
+  "embedding_model": "gemini-embedding-001",
+  "dimensions": 3072,
+  "distance_metric": "cosine",
+  "chromadb_version": "1.5.9",
+  "archive_name": "chroma_v3.tar.gz",
+  "archive_sha256": "3182a1f78205c5bb132fcd27f5e6805528d72a59b9b7ecd11a561d072f81bc3f",
+  "archive_bytes": 54786279,
+  "parts": [
+    {
+      "name": "chroma_v3.tar.gz.part-000",
+      "sha256": "34619f0d7568b6dca8d7281905d1303cc521b53e7a499801a6d997a6589e6163",
+      "bytes": 47185920
+    },
+    {
+      "name": "chroma_v3.tar.gz.part-001",
+      "sha256": "3a08c4c8eb109fb4781ff34471bab74100f6726cc62748bad35ff70d523f3477",
+      "bytes": 7600359
+    }
+  ]
+}

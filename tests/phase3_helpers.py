@@ -11,7 +11,7 @@ from rag.vector_store import VectorStore
 
 
 def vector(index=0):
-    result = [0.0] * 4096
+    result = [0.0] * 3072
     result[index] = 1.0
     return result
 

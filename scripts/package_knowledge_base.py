@@ -1,47 +1,44 @@
 """Package a closed Chroma directory into a checksummed deployment snapshot."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import tarfile
 from pathlib import Path
 
 from rag.knowledge_base import (
-    V2_COLLECTION,
-    V2_DATASET_FILENAME,
-    V2_DATASET_SHA256,
-    V2_DIMENSIONS,
-    V2_DISTANCE,
-    V2_EMBEDDING_MODEL,
-    V2_RECORDS,
-    V2_VERSION,
+    ACTIVE_VERSION,
+    VERSION_CONTRACTS,
     inspect_chroma_directory,
     sha256_file,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
 PART_BYTES = 45 * 1024 * 1024
-# GitHub warns above 50 MiB and rejects files above 100 MiB.
 SINGLE_FILE_LIMIT = 50 * 1024 * 1024
 
 
-def _sha256(path: Path) -> str:
-    return sha256_file(path)
-
-
-def package_knowledge_base(source: Path, destination: Path) -> dict:
+def package_knowledge_base(source: Path, destination: Path, *, version: str = ACTIVE_VERSION) -> dict:
+    contract = VERSION_CONTRACTS[version]
     source = Path(source)
     destination = Path(destination)
     inspected = inspect_chroma_directory(source)
     manifest_row = inspected.get('manifest') or {}
-    if not inspected.get('ok') or inspected.get('records') != V2_RECORDS:
+    if not inspected.get('ok') or inspected.get('records') != contract['records']:
         raise RuntimeError('Refusing to package an incomplete knowledge base')
-    if manifest_row.get('dataset_sha256') != V2_DATASET_SHA256 or inspected.get('collection') != V2_COLLECTION:
-        raise RuntimeError('Refusing to package a knowledge base that is not the approved V2 dataset')
+    if (manifest_row.get('dataset_sha256') != contract['dataset_sha256']
+            or inspected.get('collection') != contract['collection']):
+        raise RuntimeError('Refusing to package a knowledge base that is not the approved dataset')
+    if inspected.get('dimension') != contract['dimensions']:
+        raise RuntimeError('Refusing to package a knowledge base with unexpected dimensions')
+    if manifest_row.get('embedding_model') != contract['embedding_model']:
+        raise RuntimeError('Refusing to package a knowledge base with unexpected embedding model')
     destination.mkdir(parents=True, exist_ok=True)
     build = ROOT / 'storage' / 'knowledge_build'
     build.mkdir(parents=True, exist_ok=True)
-    archive = build / 'chroma_v2.tar.gz'
+    archive_name = contract['archive_name']
+    archive = build / archive_name
     if archive.exists():
         archive.unlink()
     with tarfile.open(archive, 'w:gz') as handle:
@@ -51,7 +48,7 @@ def package_knowledge_base(source: Path, destination: Path) -> dict:
             if path.name in {'.ingest.lock', 'activation.json'}:
                 continue
             handle.add(path, arcname=path.relative_to(source).as_posix())
-    digest = _sha256(archive)
+    digest = sha256_file(archive)
     size = archive.stat().st_size
     parts = []
     if size > SINGLE_FILE_LIMIT:
@@ -61,25 +58,24 @@ def package_knowledge_base(source: Path, destination: Path) -> dict:
                 chunk = handle.read(PART_BYTES)
                 if not chunk:
                     break
-                name = f'chroma_v2.tar.gz.part-{index:03d}'
+                name = f'{archive_name}.part-{index:03d}'
                 part_path = destination / name
                 part_path.write_bytes(chunk)
                 parts.append({'name': name, 'sha256': hashlib.sha256(chunk).hexdigest(), 'bytes': len(chunk)})
                 index += 1
-        archive_name = 'chroma_v2.tar.gz'
     else:
-        target = destination / 'chroma_v2.tar.gz'
+        target = destination / archive_name
         target.write_bytes(archive.read_bytes())
-        archive_name = target.name
     payload = {
-        'version': V2_VERSION,
-        'collection': V2_COLLECTION,
-        'dataset_filename': V2_DATASET_FILENAME,
-        'dataset_sha256': V2_DATASET_SHA256,
-        'records': V2_RECORDS,
-        'embedding_model': V2_EMBEDDING_MODEL,
-        'dimensions': V2_DIMENSIONS,
-        'distance_metric': V2_DISTANCE,
+        'version': contract['version'],
+        'provider': contract['provider'],
+        'collection': contract['collection'],
+        'dataset_filename': contract['dataset_filename'],
+        'dataset_sha256': contract['dataset_sha256'],
+        'records': contract['records'],
+        'embedding_model': contract['embedding_model'],
+        'dimensions': contract['dimensions'],
+        'distance_metric': contract['distance_metric'],
         'chromadb_version': '1.5.9',
         'archive_name': archive_name,
         'archive_sha256': digest,
@@ -91,4 +87,25 @@ def package_knowledge_base(source: Path, destination: Path) -> dict:
     for part in parts:
         lines.append(f"{part['sha256']}  {part['name']}")
     (destination / 'SHA256SUMS').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    (destination / 'README.md').write_text(
+        f"TaxYar knowledge base {version}: {contract['collection']} "
+        f"({contract['records']} records, {contract['embedding_model']}, "
+        f"{contract['dimensions']}-d, cosine).\n",
+        encoding='utf-8',
+    )
     return payload
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--source', required=True)
+    parser.add_argument('--destination', required=True)
+    parser.add_argument('--version', default=ACTIVE_VERSION, choices=sorted(VERSION_CONTRACTS))
+    args = parser.parse_args(argv)
+    payload = package_knowledge_base(Path(args.source), Path(args.destination), version=args.version)
+    print(json.dumps(payload, indent=2))
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

@@ -81,6 +81,13 @@ class LLMClient:
             entry['finish_reason'] = finish_reason
             message = getattr(choice, 'message', None)
             content = getattr(message, 'content', None) if message is not None else None
+            # qwen3.6-35b-a3b may emit reasoning_* fields before final content.
+            if (not isinstance(content, str) or not content.strip()) and message is not None:
+                reasoning = getattr(message, 'reasoning_content', None) or getattr(message, 'reasoning', None)
+                if isinstance(reasoning, str) and reasoning.strip() and finish_reason == 'length':
+                    raise ProviderError(
+                        'Completion truncated during model reasoning; increase LLM_MAX_OUTPUT_TOKENS'
+                    )
             if not isinstance(content, str) or not content.strip():
                 raise ProviderError('Empty completion content')
             truncated = finish_reason == 'length'

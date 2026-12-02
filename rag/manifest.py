@@ -8,9 +8,18 @@ def utc_now():
 
 
 def build_manifest(settings, dataset):
-    return dict(embedding_model=settings.embedding_model, dimensions=settings.dimensions,
-                distance_metric=settings.distance_metric, dataset_filename=dataset.path.name,
-                dataset_sha256=dataset.checksum, dataset_records=len(dataset.records),
-                schema_version=settings.ingest_schema_version,
-                document_configuration='original-text;encoding_format=float;native-dimensions;v1',
-                query_instruction_hash=fingerprint(settings.query_instruction))
+    return dict(
+        provider=settings.provider,
+        embedding_model=settings.embedding_model,
+        dimensions=settings.dimensions,
+        distance_metric=settings.distance_metric,
+        dataset_filename=dataset.path.name,
+        dataset_sha256=dataset.checksum,
+        dataset_records=len(dataset.records),
+        schema_version=settings.ingest_schema_version,
+        knowledge_version=getattr(settings, 'knowledge_version', 'v3'),
+        document_configuration='original-text;encoding_format=float;native-dimensions;gapgpt-v3',
+        query_instruction_hash=fingerprint(settings.query_instruction),
+        embedding_query_instruction_enabled=bool(
+            getattr(settings, 'embedding_query_instruction_enabled', False)),
+    )

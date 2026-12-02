@@ -1,6 +1,12 @@
-"""OpenRouter transport. Constructing a client makes no network requests."""
+"""GapGPT OpenAI-compatible transport. Constructing a client makes no network requests."""
+from __future__ import annotations
+
+import logging
+import uuid
 from openai import OpenAI, OpenAIError, APIStatusError, APITimeoutError, APIConnectionError
-from config import Settings
+from config import Settings, ALLOWED_BASE_URLS
+
+logger = logging.getLogger(__name__)
 
 
 class ProviderError(RuntimeError):
@@ -27,6 +33,10 @@ class APIClient:
         self.http_attempts = 0
         self._timeout = settings.timeout if timeout is None else timeout
         self._max_retries = settings.max_retries if max_retries is None else max_retries
+        if settings.base_url.rstrip('/') not in {url.rstrip('/') for url in ALLOWED_BASE_URLS}:
+            raise ValueError('Unsupported AI base URL for GapGPT production path')
+        if settings.provider != 'gapgpt':
+            raise ValueError('Only the GapGPT provider is supported')
 
     def _count_request(self, _request) -> None:
         self.http_attempts += 1
@@ -35,7 +45,7 @@ class APIClient:
     def client(self):
         if self._client is None:
             if not self.settings.api_key.strip():
-                raise ValueError('OPENAI_API_KEY is required for live access')
+                raise ValueError('GAPGPT_API_KEY is required for live access')
             import httpx
             self._http = httpx.Client(event_hooks={'request': [self._count_request]}, timeout=self._timeout,
                                       follow_redirects=True)
@@ -44,16 +54,25 @@ class APIClient:
         return self._client
 
     def embeddings(self, texts: list[str]):
+        correlation = str(uuid.uuid4())
+        logger.info('gapgpt_embeddings_request correlation_id=%s input_texts=%s model=%s',
+                    correlation, len(texts), self.settings.embedding_model)
         try:
+            # Default Gemini Embedding 001 dimensionality is 3072. Do not pass a
+            # dimensions parameter unless GapGPT documents OpenAI-style truncation.
             return self.client.embeddings.create(
                 model=self.settings.embedding_model, input=texts, encoding_format='float',
             )
         except OpenAIError as error:
+            logger.warning('gapgpt_embeddings_failed correlation_id=%s error=%s',
+                           correlation, type(error).__name__)
             raise sanitized_error(error) from None
 
     def chat_completions(self, messages: list[dict], *, temperature: float, top_p: float, max_tokens: int):
+        correlation = str(uuid.uuid4())
+        logger.info('gapgpt_chat_request correlation_id=%s messages=%s model=%s',
+                    correlation, len(messages), self.settings.llm_model)
         try:
-            # OpenAI-compatible JSON object mode (not JSON Schema). Helps enforce structured replies.
             return self.client.chat.completions.create(
                 model=self.settings.llm_model,
                 messages=messages,
@@ -63,26 +82,43 @@ class APIClient:
                 response_format={'type': 'json_object'},
             )
         except OpenAIError as error:
+            # Some GapGPT models may reject response_format; retry once without it.
+            if getattr(error, 'status_code', None) in {400, 422}:
+                try:
+                    return self.client.chat.completions.create(
+                        model=self.settings.llm_model,
+                        messages=messages,
+                        temperature=temperature,
+                        top_p=top_p,
+                        max_tokens=max_tokens,
+                    )
+                except OpenAIError as retry_error:
+                    logger.warning('gapgpt_chat_failed correlation_id=%s error=%s',
+                                   correlation, type(retry_error).__name__)
+                    raise sanitized_error(retry_error) from None
+            logger.warning('gapgpt_chat_failed correlation_id=%s error=%s',
+                           correlation, type(error).__name__)
             raise sanitized_error(error) from None
 
     def verify_provider(self) -> dict:
-        """Check authentication and both catalogs, without generating tokens."""
+        """Authenticate and confirm configured models via GET /models. No generation."""
         try:
-            self.client.get('/key', cast_to=dict)
-            chat = self.client.get('/models', cast_to=dict)
-            embeddings = self.client.get('/embeddings/models', cast_to=dict)
-            if self.settings.llm_model not in {row['id'] for row in chat['data']}:
-                raise ProviderError('Configured LLM is absent from the model catalog')
-            if self.settings.embedding_model not in {row['id'] for row in embeddings['data']}:
-                raise ProviderError('Configured embedding model is absent from the embedding catalog')
-            return {kind: {key: row.get(key) for key in ('id', 'pricing', 'context_length')}
-                    for kind, catalog, model in (('llm', chat, self.settings.llm_model),
-                                                 ('embedding', embeddings, self.settings.embedding_model))
-                    for row in catalog['data'] if row['id'] == model}
+            catalog = self.client.get('/models', cast_to=dict)
+            ids = {row['id'] for row in catalog['data']}
+            if self.settings.llm_model not in ids:
+                raise ProviderError('Configured LLM is absent from the GapGPT model catalog')
+            if self.settings.embedding_model not in ids:
+                raise ProviderError('Configured embedding model is absent from the GapGPT model catalog')
+            return {
+                'provider': 'gapgpt',
+                'base_url': self.settings.base_url,
+                'llm': next((row for row in catalog['data'] if row['id'] == self.settings.llm_model), None),
+                'embedding': next((row for row in catalog['data'] if row['id'] == self.settings.embedding_model), None),
+            }
         except OpenAIError as error:
             raise sanitized_error(error) from None
         except (KeyError, TypeError):
-            raise ProviderError('Unexpected provider catalog response') from None
+            raise ProviderError('Unexpected GapGPT catalog response') from None
 
     def close(self):
         if self._client is not None:

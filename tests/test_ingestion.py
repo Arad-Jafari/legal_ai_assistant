@@ -134,7 +134,7 @@ class IngestionTests(DatabaseFixture, unittest.TestCase):
     def test_provider_error_message_preserved(self):
         from ai.api_client import ProviderError
         self.embedder.embed_documents.side_effect = ProviderError(
-            "Model identifier mismatch: requested 'qwen/qwen3-embedding-8b', "
+            "Model identifier mismatch: requested 'gemini-embedding-001', "
             "returned 'other/model'"
         )
         report = self.run_ingest()
@@ -148,7 +148,7 @@ class IngestionTests(DatabaseFixture, unittest.TestCase):
 
         def fake_embeddings(texts):
             return NS(
-                model='Qwen/Qwen3-Embedding-8B',
+                model='Gemini-Embedding-001',
                 data=[NS(index=i, embedding=vector(i)) for i in range(len(texts))],
                 usage=NS(prompt_tokens=3, total_tokens=3),
             )
@@ -158,8 +158,8 @@ class IngestionTests(DatabaseFixture, unittest.TestCase):
         report = ingest(self.settings, self.dataset, self.store, embedder, progress=lambda _: None)
         self.assertEqual(report['status'], 'COMPLETED')
         self.assertEqual(report['newly_persisted'], 5)
-        self.assertTrue(all(entry['returned_model'] == 'Qwen/Qwen3-Embedding-8B' for entry in report['usage']))
-        self.assertTrue(all(entry['requested_model'] == 'qwen/qwen3-embedding-8b' for entry in report['usage']))
+        self.assertTrue(all(entry['returned_model'] == 'Gemini-Embedding-001' for entry in report['usage']))
+        self.assertTrue(all(entry['requested_model'] == 'gemini-embedding-001' for entry in report['usage']))
         self.assertEqual(report['available_total_tokens'], 9)
-        self.assertEqual(self.settings.embedding_model, 'qwen/qwen3-embedding-8b')
+        self.assertEqual(self.settings.embedding_model, 'gemini-embedding-001')
 

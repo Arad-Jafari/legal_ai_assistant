@@ -6,11 +6,11 @@ from dataclasses import asdict, dataclass
 
 @dataclass(frozen=True)
 class CostRates:
-    embedding_input_per_1m: float = 0.01
+    embedding_input_per_1m: float = 0.15
     llm_input_per_1m: float = 0.10
-    llm_output_per_1m: float = 0.30
+    llm_output_per_1m: float = 0.90
     currency: str = 'USD'
-    source: str = 'historical_openrouter_catalog_observation'
+    source: str = 'gapgpt_catalog_observation'
     observation_date: str = 'unknown'
 
     def validated(self) -> 'CostRates':

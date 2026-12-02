@@ -13,10 +13,9 @@ from rag.similarity import validate_vector
 from rag.vector_store import StoreError
 
 
-# Highest listed OpenRouter provider price for qwen/qwen3-embedding-8b on 2026-12-02
-# (SiliconFlow). The configured catalog rate remains $0.01 / 1M. The ceiling is the
-# spend guard so automatic routing cannot pass a cheaper estimate.
-EMBEDDING_COST_CEILING_PER_1M = 0.04
+# GapGPT listed rate for gemini-embedding-001 on 2026-12-02 is about $0.15 / 1M.
+# Ceiling includes a small routing/markup buffer for spend guards.
+EMBEDDING_COST_CEILING_PER_1M = 0.20
 TOKEN_UPPER_PER_CHAR = 1.0
 
 

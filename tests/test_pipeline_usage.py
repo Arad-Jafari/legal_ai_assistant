@@ -16,8 +16,8 @@ class PipelineUsageTests(unittest.TestCase):
             passages=[], detected_references=[], evidence_status='CANDIDATE_EVIDENCE_AVAILABLE',
             candidate_count=0, returned_count=0,
             usage=dict(logical_api_requests=1, available_prompt_tokens=5, available_total_tokens=5,
-                       usage_complete=True, requested_model='qwen/qwen3-embedding-8b',
-                       returned_model='qwen/qwen3-embedding-8b'),
+                       usage_complete=True, requested_model='gemini-embedding-001',
+                       returned_model='gemini-embedding-001'),
         )
         generation = GenerationResponse(
             status='ANSWERED', answer='a', cited_source_ids=[], sources=[],
@@ -30,8 +30,8 @@ class PipelineUsageTests(unittest.TestCase):
         self.assertEqual(usage.available_generation_output_tokens, 4)
         self.assertEqual(usage.available_total_tokens, 19)
         self.assertTrue(usage.usage_complete)
-        self.assertEqual(usage.embedding.requested_model, 'qwen/qwen3-embedding-8b')
-        self.assertEqual(usage.embedding.returned_model, 'qwen/qwen3-embedding-8b')
+        self.assertEqual(usage.embedding.requested_model, 'gemini-embedding-001')
+        self.assertEqual(usage.embedding.returned_model, 'gemini-embedding-001')
 
     def test_embedding_requested_model_from_config_without_fabricating_returned(self):
         retrieval = RetrievalResponse(
@@ -42,9 +42,9 @@ class PipelineUsageTests(unittest.TestCase):
                        usage_complete=True),
         )
         usage = _aggregate_usage(
-            retrieval, None, configured_embedding_model='qwen/qwen3-embedding-8b',
+            retrieval, None, configured_embedding_model='gemini-embedding-001',
         )
-        self.assertEqual(usage.embedding.requested_model, 'qwen/qwen3-embedding-8b')
+        self.assertEqual(usage.embedding.requested_model, 'gemini-embedding-001')
         self.assertIsNone(usage.embedding.returned_model)
 
     def test_zero_network_usage(self):

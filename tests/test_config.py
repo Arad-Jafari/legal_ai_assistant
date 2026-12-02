@@ -48,11 +48,24 @@ class ConfigTests(unittest.TestCase):
         self.assertNotIn('sentinel-secret', repr(Settings(api_key='sentinel-secret')))
 
     def test_endpoint_and_models(self):
-        for content in ('OPENAI_BASE_URL=http://openrouter.ai/api/v1',
+        for content in ('OPENAI_BASE_URL=https://openrouter.ai/api/v1',
+                        'GAPGPT_BASE_URL=https://openrouter.ai/api/v1',
                         'OPENAI_BASE_URL=https://other.example/api/v1',
-                        'LLM_MODEL=other', 'EMBEDDING_MODEL=', 'AI_PROVIDER=other'):
+                        'LLM_MODEL=other', 'EMBEDDING_MODEL=', 'AI_PROVIDER=other',
+                        'AI_PROVIDER=openrouter'):
             with self.subTest(content=content), self.assertRaises(ValueError):
                 self.load(content)
+
+    def test_gapgpt_defaults(self):
+        settings = self.load('')
+        self.assertEqual(settings.provider, 'gapgpt')
+        self.assertEqual(settings.base_url, 'https://api.gapgpt.ir/v1')
+        self.assertEqual(settings.llm_model, 'qwen3.6-35b-a3b')
+        self.assertEqual(settings.embedding_model, 'gemini-embedding-001')
+        self.assertEqual(settings.dimensions, 3072)
+        self.assertEqual(settings.collection_name, 'iranian_legal_gemini_embedding_001_v3')
+        self.assertEqual(settings.knowledge_version, 'v3')
+        self.assertFalse(settings.embedding_query_instruction_enabled)
 
     def test_retrieval_settings(self):
         settings = self.load('RETRIEVAL_TOP_K=3\nRETRIEVAL_CANDIDATE_K=10\nRETRIEVAL_MIN_SIMILARITY=')

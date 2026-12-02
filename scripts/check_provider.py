@@ -14,7 +14,7 @@ def main(argv=None):
         print('Configuration valid; key present:', bool(settings.api_key))
         print('Models:', settings.llm_model, settings.embedding_model)
         if not args.live:
-            print('PLAN: GET /key, /models, /embeddings/models. Use --live to execute. No network used.')
+            print('PLAN: GET /models (GapGPT catalog). Use --live to execute. No network used.')
             return 0
         api = APIClient(settings)
         try:

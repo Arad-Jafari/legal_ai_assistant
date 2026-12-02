@@ -57,7 +57,7 @@ class EvaluationMetricsTests(unittest.TestCase):
     def test_cost_and_percentiles(self):
         cost = estimate_cost(embedding_tokens=1_000_000, llm_input_tokens=1_000_000,
                              llm_output_tokens=1_000_000, rates=CostRates())
-        self.assertAlmostEqual(cost['total_estimated_cost'], 0.41)
+        self.assertAlmostEqual(cost['total_estimated_cost'], 1.15)
         self.assertTrue(cost['estimate_complete'])
         partial = estimate_cost(embedding_tokens=None, llm_input_tokens=1000,
                                 llm_output_tokens=None, rates=CostRates())

@@ -9,18 +9,22 @@ from scripts.check_vector_store import main as verify_main
 
 
 class CLITests(DatabaseFixture, unittest.TestCase):
-    def _v1_settings(self, **overrides):
+    def _v3_settings(self, **overrides):
         return replace(
             self.settings,
-            data_path=ROOT / 'data/processed/legal_rag_demo_candidates.jsonl',
-            collection_name='iranian_legal_qwen3_embedding_8b_v1',
-            ingest_expected_records=2661,
-            chroma_path=self.root / 'chroma',
+            data_path=ROOT / 'data/processed/legal_rag_all.jsonl',
+            full_data_path=ROOT / 'data/processed/legal_rag_all.jsonl',
+            collection_name='iranian_legal_gemini_embedding_001_v3',
+            ingest_expected_records=3856,
+            chroma_path=self.root / 'chroma' / 'v3',
+            provider='gapgpt',
+            embedding_model='gemini-embedding-001',
+            dimensions=3072,
             **overrides,
         )
 
     def test_default_and_dry_run_no_writes_or_network(self):
-        settings = self._v1_settings()
+        settings = self._v3_settings()
         with patch('ingest.load_settings', return_value=settings), \
              patch('ingest.Embedder', side_effect=AssertionError('No embeddings')), \
              patch('ingest.VectorStore', side_effect=AssertionError('No storage')), \
@@ -35,18 +39,18 @@ class CLITests(DatabaseFixture, unittest.TestCase):
             with self.subTest(args=args), self.assertRaises(SystemExit):
                 main(args)
 
-    def test_full_dataset_rejected_without_isolated_v2(self):
+    def test_full_dataset_rejected_without_isolated_v3(self):
         with patch('ingest.load_settings', return_value=replace(
             self.settings,
             data_path=self.settings.full_data_path,
-            collection_name='iranian_legal_qwen3_embedding_8b_v2',
+            collection_name='iranian_legal_gemini_embedding_001_v3',
             ingest_expected_records=3856,
             chroma_path=self.root / 'not_isolated',
         )), patch('builtins.print'):
             self.assertEqual(main(['--dry-run']), 1)
 
     def test_pilot_limit_forwarded_and_failure_exit(self):
-        settings = self._v1_settings(api_key='offline-placeholder')
+        settings = self._v3_settings(api_key='offline-placeholder')
         with patch('ingest.load_settings', return_value=settings), patch('ingest.VectorStore'), \
              patch('ingest.Embedder'), patch('ingest.ingest') as runner, patch('builtins.print'):
             runner.return_value = {'status': 'PARTIAL'}
