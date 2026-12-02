@@ -96,10 +96,11 @@ class Embedder:
         for start in range(0, len(inputs), self.settings.batch_size):
             batch = inputs[start:start + self.settings.batch_size]
             started = perf_counter()
+            attempts_before = getattr(self.api, 'http_attempts', None)
             entry = dict(requested_model=self.settings.embedding_model, returned_model=None,
                          input_texts=len(batch), returned_vectors=0, dimensions=None,
                          prompt_tokens=None, total_tokens=None, success=False,
-                         request_count=len(self.usage) + 1)
+                         request_count=len(self.usage) + 1, http_attempts=None)
             try:
                 response = self.api.embeddings(batch)
                 vectors.extend(_parse_embedding_response(response, batch, self.settings, entry))
@@ -112,6 +113,9 @@ class Embedder:
             except (AttributeError, TypeError) as error:
                 raise ProviderError('Invalid embedding response structure') from error
             finally:
+                attempts_after = getattr(self.api, 'http_attempts', None)
+                if type(attempts_before) is int and type(attempts_after) is int:
+                    entry['http_attempts'] = attempts_after - attempts_before
                 entry['duration_seconds'] = perf_counter() - started
                 self.usage.append(entry)
                 logger.info(

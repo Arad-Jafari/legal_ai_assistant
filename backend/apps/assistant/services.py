@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from apps.assistant.models import AIRequest, AIUsageRecord
 from apps.assistant.rag_service import ask_legal_question
-from apps.assistant.status_map import is_billable, status_label_fa
+from apps.assistant.status_map import KNOWLEDGE_BASE_UNAVAILABLE_FA, is_billable, status_label_fa
 from apps.chats.models import Conversation, Message, MessageCitation
 from apps.chats.services import next_sequence, title_from_question
 from apps.wallet.services import (
@@ -131,7 +131,7 @@ def _execute_and_finalize(ai_request: AIRequest) -> dict:
         response = ask_legal_question(locked.question)
     except Exception:  # noqa: BLE001
         logger.exception('rag_failed request_id=%s', locked.id)
-        return _fail_and_release(locked, 'INTERNAL_ERROR', 'خطای داخلی در پردازش درخواست رخ داد.')
+        return _fail_and_release(locked, 'KNOWLEDGE_BASE_UNAVAILABLE', KNOWLEDGE_BASE_UNAVAILABLE_FA)
 
     return _persist_response(locked.id, response)
 
@@ -248,10 +248,25 @@ def _fail_and_release(ai_request: AIRequest, code: str, message_fa: str) -> dict
         locked.user, amount=cost, idempotency_key=f'release:{locked.idempotency_key}',
         reference_id=str(locked.id),
     )
+    sequence = next_sequence(locked.conversation)
+    assistant_message = Message.objects.create(
+        conversation=locked.conversation,
+        role=Message.Role.ASSISTANT,
+        content=message_fa,
+        status=code,
+        sequence=sequence,
+        request_id=locked.id,
+        charged_coins=0,
+        metadata={'infrastructure_failure': True},
+    )
+    locked.conversation.updated_at = timezone.now()
+    locked.conversation.save(update_fields=['updated_at'])
     locked.status = AIRequest.Status.FAILED
     locked.error_code = code
     locked.error_message_fa = message_fa
     locked.rag_status = code
+    locked.charged_coins = 0
+    locked.assistant_message = assistant_message
     locked.completed_at = timezone.now()
     locked.save()
     return serialize_ai_request(locked)

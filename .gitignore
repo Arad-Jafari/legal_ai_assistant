@@ -31,6 +31,15 @@ storage/
 *.log
 logs/
 
+# Live corpora stay local. Track only the approved processed datasets and evaluation files.
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+!data/processed/legal_rag_all.jsonl
+!data/processed/legal_rag_demo_candidates.jsonl
+!data/evaluation/
+!data/evaluation/**
 
 # Editors / OS / local tooling
 .DS_Store

@@ -18,7 +18,7 @@ class ReadinessView(APIView):
     authentication_classes = []
 
     def get(self, request):
-        checks = {'database': False, 'chroma': False, 'rag_live_enabled': settings.RAG_LIVE_ENABLED}
+        checks = {'database': False, 'knowledge_base': False, 'rag_live_enabled': settings.RAG_LIVE_ENABLED}
         try:
             connection.ensure_connection()
             checks['database'] = True
@@ -26,10 +26,20 @@ class ReadinessView(APIView):
             checks['database'] = False
         try:
             from apps.assistant.root_config import load_rag_settings
+            from rag.knowledge_base import lightweight_readiness
             rag = load_rag_settings()
-            checks['chroma'] = rag.chroma_path.exists()
-            checks['collection'] = rag.collection_name
+            knowledge = lightweight_readiness(
+                rag.chroma_path,
+                rag.data_path,
+                collection=rag.collection_name,
+                records=rag.ingest_expected_records,
+                embedding_model=rag.embedding_model,
+                dimensions=rag.dimensions,
+            )
+            checks['knowledge_base'] = bool(knowledge['ready'])
+            checks['knowledge_records'] = knowledge['records']
+            checks['embedding_model'] = knowledge['embedding_model']
         except Exception:  # noqa: BLE001
-            checks['chroma'] = False
-        ready = checks['database']
+            checks['knowledge_base'] = False
+        ready = checks['database'] and checks.get('knowledge_base') is True
         return Response({'ready': ready, 'checks': checks}, status=200 if ready else 503)

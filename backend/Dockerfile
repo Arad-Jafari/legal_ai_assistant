@@ -1,7 +1,12 @@
 # TaxYar Django/Gunicorn API image (multi-stage).
 # Context must be the repository root.
+#
+# Production ArvanCloud mirror: keep V2 init changes and override only the base image, e.g.
+#   docker compose build --build-arg BASE_IMAGE=docker.arvancloud.ir/library/python:3.12-slim
+# Do not replace this file with an old backup that lacks the knowledge-seed COPY / entrypoint.
 
-FROM python:3.12-slim AS builder
+ARG BASE_IMAGE=python:3.12-slim
+FROM ${BASE_IMAGE} AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -17,7 +22,8 @@ COPY backend/requirements.txt /build/requirements.txt
 RUN pip install --prefix=/install -r /build/requirements.txt
 
 
-FROM python:3.12-slim AS runtime
+ARG BASE_IMAGE=python:3.12-slim
+FROM ${BASE_IMAGE} AS runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -30,6 +36,7 @@ WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
+    util-linux \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=builder /install /usr/local
@@ -42,17 +49,19 @@ COPY config.py /app/config.py
 COPY scripts /app/scripts
 COPY data/processed /app/data/processed
 COPY data/evaluation /app/data/evaluation
+COPY deployment/knowledge/v2 /app/knowledge_seed/v2
+COPY docker/kb-entrypoint.sh /app/docker/kb-entrypoint.sh
 COPY backend /app/backend
 
 RUN useradd --create-home --uid 10001 taxyar \
     && mkdir -p /app/storage/chroma /app/backend/staticfiles \
+    && chmod 0755 /app/docker/kb-entrypoint.sh \
     && chown -R taxyar:taxyar /app
 
-USER taxyar
 WORKDIR /app/backend
 
 EXPOSE 8000
 
-# entrypoint migrates/seeds/collectstatic then exec's the CMD (signal-safe).
-ENTRYPOINT ["python", "entrypoint.py"]
+# Restore the bundled knowledge base as root, then run migrations and Gunicorn as uid 10001.
+ENTRYPOINT ["/app/docker/kb-entrypoint.sh"]
 CMD ["sh", "-c", "exec gunicorn batax_site.wsgi:application --bind 0.0.0.0:${APP_PORT:-8000} --workers 1 --threads 2 --timeout 180 --graceful-timeout 30 --access-logfile - --error-logfile -"]

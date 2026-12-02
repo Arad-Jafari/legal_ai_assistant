@@ -29,7 +29,7 @@ class LLMClientTests(unittest.TestCase):
             api = APIClient(Settings(api_key='fake'), timeout=120.0, max_retries=2)
             _ = api.client
             factory.assert_called_once_with(api_key='fake', base_url=self.settings.base_url,
-                                            timeout=120.0, max_retries=2)
+                                            timeout=120.0, max_retries=2, http_client=unittest.mock.ANY)
 
     def test_successful_completion_and_casefold_model(self):
         self.api.chat_completions.return_value = completion(model='Qwen/Qwen3-30B-A3B-Instruct-2507')

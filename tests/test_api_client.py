@@ -15,7 +15,7 @@ class ClientTests(unittest.TestCase):
             factory.assert_not_called()
             self.assertIs(api.client, api.client)
             factory.assert_called_once_with(api_key=settings.api_key, base_url=settings.base_url,
-                                            timeout=60, max_retries=3)
+                                            timeout=60.0, max_retries=3, http_client=unittest.mock.ANY)
 
     def test_provider_errors(self):
         request = httpx.Request('POST', 'https://openrouter.ai/api/v1/embeddings')

@@ -1,0 +1,15 @@
+{
+  "version": "v2",
+  "collection": "iranian_legal_qwen3_embedding_8b_v2",
+  "dataset_filename": "legal_rag_all.jsonl",
+  "dataset_sha256": "3776c0b5560e6d07c0a2469903ba9f8279f99954c61685e12d17cebdc10ad07b",
+  "records": 3856,
+  "embedding_model": "qwen/qwen3-embedding-8b",
+  "dimensions": 4096,
+  "distance_metric": "cosine",
+  "chromadb_version": "1.5.9",
+  "archive_name": "chroma_v2.tar.gz",
+  "archive_sha256": "78e9f651d72f1be078d3d8402ebc158e489ebcf41ca3aa45e2437747334b3e06",
+  "archive_bytes": 45346886,
+  "parts": []
+}

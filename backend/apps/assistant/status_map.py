@@ -18,7 +18,12 @@ STATUS_FA = {
     'UPSTREAM_FAILURE': 'خطا در سرویس بالادستی',
     'INTERNAL_ERROR': 'خطای داخلی رخ داد',
     'CONTEXT_ERROR': 'ساخت زمینه حقوقی با خطا مواجه شد',
+    'KNOWLEDGE_BASE_UNAVAILABLE': 'پایگاه دانش در دسترس نیست',
 }
+
+KNOWLEDGE_BASE_UNAVAILABLE_FA = (
+    'در حال حاضر دسترسی به پایگاه دانش حقوقی امکان‌پذیر نیست. لطفاً بعداً دوباره تلاش کنید.'
+)
 
 BILLABLE_STATUSES = frozenset({'ANSWERED', 'PARTIAL_EVIDENCE'})
 

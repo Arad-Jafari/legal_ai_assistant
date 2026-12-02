@@ -16,4 +16,5 @@ export const STATUS_FA: Record<string, string> = {
   INVALID_CITATIONS: 'امکان ارائه پاسخ معتبر وجود ندارد',
   AUTHORIZATION_REQUIRED: 'برای ادامه وارد حساب کاربری شوید',
   INSUFFICIENT_COINS: 'موجودی تکس کوین شما کافی نیست',
+  KNOWLEDGE_BASE_UNAVAILABLE: 'پایگاه دانش در دسترس نیست',
 }

@@ -23,16 +23,24 @@ class APIClient:
                  max_retries: int | None = None):
         self.settings = settings
         self._client = client
+        self._http = None
+        self.http_attempts = 0
         self._timeout = settings.timeout if timeout is None else timeout
         self._max_retries = settings.max_retries if max_retries is None else max_retries
+
+    def _count_request(self, _request) -> None:
+        self.http_attempts += 1
 
     @property
     def client(self):
         if self._client is None:
             if not self.settings.api_key.strip():
                 raise ValueError('OPENAI_API_KEY is required for live access')
+            import httpx
+            self._http = httpx.Client(event_hooks={'request': [self._count_request]}, timeout=self._timeout,
+                                      follow_redirects=True)
             self._client = OpenAI(api_key=self.settings.api_key, base_url=self.settings.base_url,
-                                  timeout=self._timeout, max_retries=self._max_retries)
+                                  timeout=self._timeout, max_retries=self._max_retries, http_client=self._http)
         return self._client
 
     def embeddings(self, texts: list[str]):
@@ -79,3 +87,6 @@ class APIClient:
     def close(self):
         if self._client is not None:
             self._client.close()
+        if self._http is not None:
+            self._http.close()
+            self._http = None

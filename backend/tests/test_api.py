@@ -1,6 +1,8 @@
 """BaTax backend API tests with mocked RAG."""
 from __future__ import annotations
 
+import json
+import unittest
 import uuid
 from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import MagicMock
@@ -279,9 +281,52 @@ class BaTaxAPITests(TestCase):
 
     def test_health(self):
         live = self.client.get('/api/health/live/')
-        ready = self.client.get('/api/health/ready/')
         self.assertEqual(live.status_code, 200)
+        with unittest.mock.patch(
+            'rag.knowledge_base.lightweight_readiness',
+            return_value={
+                'ready': True,
+                'dataset': True,
+                'collection': 'iranian_legal_qwen3_embedding_8b_v2',
+                'records': 3856,
+                'embedding_model': 'qwen/qwen3-embedding-8b',
+                'dimensions': 4096,
+            },
+        ):
+            ready = self.client.get('/api/health/ready/')
         self.assertEqual(ready.status_code, 200)
+        self.assertTrue(ready.data['checks']['knowledge_base'])
+        with unittest.mock.patch(
+            'rag.knowledge_base.lightweight_readiness',
+            return_value={
+                'ready': False,
+                'dataset': False,
+                'collection': None,
+                'records': None,
+                'embedding_model': None,
+                'dimensions': None,
+            },
+        ):
+            not_ready = self.client.get('/api/health/ready/')
+        self.assertEqual(not_ready.status_code, 503)
+        self.assertFalse(not_ready.data['ready'])
+
+    def test_infrastructure_failure_keeps_coins_and_answers(self):
+        from apps.assistant.status_map import KNOWLEDGE_BASE_UNAVAILABLE_FA
+        configure_assistant_factory(lambda: MagicMock(ask=MagicMock(side_effect=RuntimeError('hidden traceback')), close=lambda: None))
+        self._register('infra@example.com')
+        conv = self.client.post('/api/v1/conversations/', {}, format='json')
+        response = self.client.post(f"/api/v1/conversations/{conv.data['id']}/messages/", {
+            'content': 'ماده ۱۰۵ قانون مالیات‌های مستقیم درباره چیست؟',
+            'idempotency_key': str(uuid.uuid4()),
+        }, format='json')
+        self.assertEqual(response.status_code, 201, response.content)
+        self.assertEqual(response.data['charged_coins'], 0)
+        self.assertEqual(response.data['wallet']['available_balance'], 400)
+        self.assertEqual(response.data['message']['content'], KNOWLEDGE_BASE_UNAVAILABLE_FA)
+        self.assertNotIn('traceback', response.data['message']['content'].lower())
+        self.assertNotIn('RuntimeError', json.dumps(response.data))
+        self.assertEqual(Message.objects.filter(role='assistant').count(), 1)
 
 
 @override_settings(ENABLE_DEVELOPMENT_COUPONS=False)
