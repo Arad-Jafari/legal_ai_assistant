@@ -63,7 +63,7 @@ class Settings:
     llm_max_output_tokens: int = 4096
     llm_max_input_chars: int = 24000
     llm_timeout: float = 120.0
-    llm_max_retries: int = 2
+    llm_max_retries: int = 0
     llm_system_prompt_path: Path = ROOT / 'prompts/system_prompt.txt'
     llm_require_citations: bool = True
     llm_smoke_max_requests: int = 6
@@ -292,7 +292,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         llm_max_output_tokens=number('LLM_MAX_OUTPUT_TOKENS', '4096'),
         llm_max_input_chars=number('LLM_MAX_INPUT_CHARS', '24000'),
         llm_timeout=number('LLM_TIMEOUT_SECONDS', '120', float),
-        llm_max_retries=number('LLM_MAX_RETRIES', '2'),
+        llm_max_retries=number('LLM_MAX_RETRIES', '0'),
         llm_system_prompt_path=Path(values.get('LLM_SYSTEM_PROMPT_PATH', 'prompts/system_prompt.txt')),
         llm_require_citations=boolean(values.get('LLM_REQUIRE_CITATIONS', 'true'), 'LLM_REQUIRE_CITATIONS'),
         llm_smoke_max_requests=number('LLM_SMOKE_MAX_REQUESTS', '6'),

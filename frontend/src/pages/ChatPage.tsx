@@ -24,6 +24,9 @@ const SUGGESTIONS = [
   'کارفرما چه وظایفی در قبال بیمه کارکنان دارد؟',
   'تاجر چه کسی است؟',
 ]
+const RETRYABLE_STATUSES = new Set([
+  'PROVIDER_ERROR', 'RETRIEVAL_ERROR', 'INCOMPLETE_GENERATION', 'UPSTREAM_FAILURE',
+])
 
 export function ChatPage() {
   const { conversationId } = useParams()
@@ -36,6 +39,15 @@ export function ChatPage() {
   const [messagesError, setMessagesError] = useState('')
   const [messagesLoading, setMessagesLoading] = useState(false)
   const [submitting, setSubmitting] = useState(false)
+  const [retryQuestion, setRetryQuestion] = useState<{
+    question: string
+    conversationId: string | null
+  } | null>(null)
+  const [retryTarget, setRetryTarget] = useState<{
+    messageId: string
+    question: string
+    conversationId: string
+  } | null>(null)
   const [animatedIds, setAnimatedIds] = useState<Set<string>>(() => new Set())
   const [judgeLeaving, setJudgeLeaving] = useState(false)
   const [sourcesOpen, setSourcesOpen] = useState(false)
@@ -43,6 +55,11 @@ export function ChatPage() {
   const [showJumpLatest, setShowJumpLatest] = useState(false)
   const sendLock = useRef(false)
   const submittingRef = useRef(false)
+  const retryRequest = useRef<{
+    content: string
+    idempotencyKey: string
+    conversationId: string | null
+  } | null>(null)
   const bottomRef = useRef<HTMLDivElement>(null)
   const scrollRef = useRef<HTMLDivElement>(null)
   const stickToBottom = useRef(true)
@@ -164,7 +181,12 @@ export function ChatPage() {
     try {
       // Generate both IDs before mutating UI so a UUID failure keeps the draft.
       clientMessageId = createUuidV4()
-      idempotencyKey = createUuidV4()
+      const previousAttempt = retryRequest.current
+      idempotencyKey = previousAttempt
+        && previousAttempt.content === content
+        && previousAttempt.conversationId === (activeId || null)
+          ? previousAttempt.idempotencyKey
+          : createUuidV4()
     } catch (err) {
       const message =
         err instanceof UuidGenerationError
@@ -174,6 +196,9 @@ export function ChatPage() {
       return
     }
 
+    retryRequest.current = { content, idempotencyKey, conversationId: activeId || null }
+    setRetryQuestion(null)
+    setRetryTarget(null)
     setError('')
     setSubmitting(true)
     submittingRef.current = true
@@ -199,16 +224,24 @@ export function ChatPage() {
 
     try {
       const cid = await ensureConversation()
+      if (retryRequest.current?.idempotencyKey === idempotencyKey) {
+        retryRequest.current.conversationId = cid
+      }
       const result = await api<{
         message: ChatMessage | null
         charged_coins: number
         wallet: { available_balance: number }
+        status?: string
       }>(`/api/v1/conversations/${cid}/messages/`, {
         method: 'POST',
         // Single key for this attempt — sendLock prevents duplicate posts/charges.
         json: { content, idempotency_key: idempotencyKey },
       })
 
+      retryRequest.current = null
+      if (result.message && RETRYABLE_STATUSES.has(result.message.status)) {
+        setRetryTarget({ messageId: result.message.id, question: content, conversationId: cid })
+      }
       setJudgeLeaving(true)
       await new Promise((r) => window.setTimeout(r, 160))
       if (result.message) {
@@ -220,6 +253,10 @@ export function ChatPage() {
     } catch (err) {
       const apiErr = err as ApiError
       setError(apiErr.message || 'ارسال پیام با خطا مواجه شد.')
+      setRetryQuestion({
+        question: content,
+        conversationId: retryRequest.current?.conversationId ?? activeId ?? null,
+      })
       // Preserve composer input and drop the optimistic bubble so retry is clean.
       setDraft(content)
       setMessages((prev) => prev.filter((m) => m.id !== userMsg.id))
@@ -317,6 +354,10 @@ export function ChatPage() {
                   message={m}
                   animate={animatedIds.has(m.id)}
                   onOpenSources={openSources}
+                  onRetry={!submitting && retryTarget?.messageId === m.id
+                    && retryTarget.conversationId === (activeId || null)
+                    ? () => { void send(retryTarget.question) }
+                    : undefined}
                 />
               )
             ))}
@@ -329,9 +370,14 @@ export function ChatPage() {
             )}
 
             {error && (
-              <p className="msg-enter rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
-                {error}
-              </p>
+              <div className="msg-enter rounded-xl border border-danger/30 bg-danger-soft px-3 py-2 text-sm text-danger" role="alert">
+                <p>{error}</p>
+                {retryQuestion && !submitting && retryQuestion.conversationId === (activeId || null) && (
+                  <button type="button" className="btn btn-ghost mt-2 px-2 py-1 text-xs" onClick={() => void send(retryQuestion.question)}>
+                    تلاش دوباره
+                  </button>
+                )}
+              </div>
             )}
             {insufficient && (
               <div className="msg-enter rounded-xl border border-danger/40 bg-danger-soft p-3 text-sm">
@@ -365,7 +411,10 @@ export function ChatPage() {
           <div className="mx-auto max-w-3xl">
             <MessageComposer
               value={draft}
-              onChange={setDraft}
+              onChange={(value) => {
+                setDraft(value)
+                if (retryQuestion && value.trim() !== retryQuestion.question) setRetryQuestion(null)
+              }}
               onSubmit={() => void send()}
               disabled={submitting || insufficient}
               loading={submitting}

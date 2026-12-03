@@ -116,10 +116,16 @@ def build_chat_messages(question: str, context: BuiltContext, system_prompt: Loa
             'cited_source_ids must equal exactly the unique [Sn] IDs that appear in answer '
             '(same set; no extras, no omissions). '
             'Never invent IDs like [S99]. Prefer concise answers. '
-            'If evidence is insufficient for the asked topic, use insufficient_evidence.'
+            'Distinguish missing legal evidence from missing personal/case facts: if relevant readable '
+            'sources support a general rule, provide that preliminary guidance as partial_evidence, '
+            'cite it, and state which case facts are missing in limitations; do not abstain only because '
+            'the user has not supplied personal details. Ask a clarification question only when the '
+            'legal reference or topic itself cannot be identified. '
+            'Use insufficient_evidence only when no relevant readable source supports any material part.'
             ' For multipart questions, answer only the independently supported parts with '
             'partial_evidence and name the unsupported parts in limitations. '
-            'Do not infer missing conditions, distinctions, or OCR-damaged legal wording. '
+            'Do not invent remedies, complaint steps, deadlines, offense labels, missing conditions, '
+            'distinctions, or OCR-damaged legal wording. '
             'If no material part is supported by relevant readable sources, abstain.'
         ),
         'question': question,

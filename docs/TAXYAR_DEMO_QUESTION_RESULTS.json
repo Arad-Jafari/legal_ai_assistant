@@ -1,0 +1,3158 @@
+{
+  "client_date": "2026-12-03 Asia/Tehran",
+  "status": "PARTIAL_COMPLETION_EXTERNAL_GENERATION_TIMEOUTS",
+  "cases": [
+    {
+      "id": "Q01",
+      "subject": "Civil/contracts",
+      "question": "تفاوت عقد لازم و عقد جایز چیست؟",
+      "classification": "PASS",
+      "generation_status": "ANSWERED",
+      "subject_support": "DIRECT",
+      "source_review": "Civil 185/186 directly define the two types; 187 gives one-sided binding context. Actual answer and all three citations were reviewed; PASS applies only to this introductory source-bounded explanation, not certification of every current-law exception.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-00188",
+          "article": "187",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7651156783103943
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-00186",
+          "article": "185",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7642275094985962
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-00187",
+          "article": "186",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7271273136138916
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-00762",
+          "article": "760",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.713025689125061
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-00527",
+          "article": "525",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7085967659950256
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": "بر اساس منابع ارائه‌شده، عقد لازم قراردادی است که هیچ‌یک از طرفین حق فسخ آن را ندارد، مگر در موارد معین قانونی. [S2] در مقابل، عقد جایز قراردادی است که هر یک از طرفین می‌تواند هر زمان آن را فسخ کند. [S3] همچنین ممکن است یک عقد نسبت به یک طرف لازم و نسبت به طرف دیگر جایز باشد. [S1]\n\nمستندات و مواد قانونی\n\nقانون مدنی — ماده 185 [S2]\nصفحه منبع: ۱۰\n\nقانون مدنی — ماده 186 [S3]\nصفحه منبع: ۱۰\n\nقانون مدنی — ماده 187 [S1]\nصفحه منبع: ۱۰",
+      "json_valid": true,
+      "citation_valid": true,
+      "completeness": "SUPPORTED_INTRODUCTORY_DEFINITION",
+      "latest_attempt_seconds": 100.72632380016148,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.509991802275181e-05,
+        "reference_extraction_seconds": 1.910002902150154e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 3.351289300015196,
+        "chromadb_search_seconds": 0.009740599896758795,
+        "result_processing_seconds": 0.0005624000914394855,
+        "total_retrieval_seconds": 3.3616669999901205
+      },
+      "embedding_tokens": 10,
+      "generation_usage": [
+        {
+          "requested_model": "gapgpt-deepseek-v4.1-flash",
+          "returned_model": "deepseek-ai/DeepSeek-V4.1-Flash",
+          "success": true,
+          "prompt_tokens": 2364,
+          "completion_tokens": 407,
+          "total_tokens": 2771,
+          "finish_reason": "stop",
+          "request_count": 1,
+          "reasoning_tokens": 213,
+          "reasoning_present": true,
+          "prompt_characters": 7367,
+          "output_token_budget": 1500,
+          "duration_seconds": 97.36233929987065
+        }
+      ],
+      "citation_replay": {
+        "valid": true,
+        "errors": [],
+        "article_mismatches": [],
+        "declared": [
+          "S2",
+          "S3",
+          "S1"
+        ],
+        "extracted": [
+          "S2",
+          "S3",
+          "S1"
+        ]
+      }
+    },
+    {
+      "id": "Q02",
+      "subject": "Civil/contracts",
+      "question": "شرایط صحت یک قرارداد طبق قانون مدنی چیست؟",
+      "classification": "FAIL",
+      "generation_status": "PROVIDER_ERROR",
+      "subject_support": "PARTIAL",
+      "source_review": "190 contains the four conditions but its heading has OCR damage; 191 and 10 add context. Other kinship/marriage hits are not general contract conditions. No answer returned: generation timed out.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-00191",
+          "article": "190",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7687209844589233
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-01276",
+          "article": "1273",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7404025793075562
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-00192",
+          "article": "191",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7380903959274292
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-00011",
+          "article": "10",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7336611151695251
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-01067",
+          "article": "1064",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7334272861480713
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 363.2657482000068,
+      "retrieval_timings": {
+        "query_normalization_seconds": 2.650008536875248e-05,
+        "reference_extraction_seconds": 3.210012800991535e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.8893869000021368,
+        "chromadb_search_seconds": 0.00863040005788207,
+        "result_processing_seconds": 0.0004211999475955963,
+        "total_retrieval_seconds": 1.8985153997782618
+      },
+      "embedding_tokens": 11,
+      "generation_usage": [
+        {
+          "requested_model": "gapgpt-deepseek-v4.1-flash",
+          "returned_model": null,
+          "success": false,
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "finish_reason": null,
+          "request_count": 2,
+          "reasoning_tokens": null,
+          "reasoning_present": false,
+          "prompt_characters": 7808,
+          "output_token_budget": 1500,
+          "duration_seconds": 361.36618590005673
+        }
+      ]
+    },
+    {
+      "id": "Q03",
+      "subject": "Civil/contracts",
+      "question": "اگر یکی از طرفین قرارداد به تعهدات خود عمل نکند، طرف مقابل چه حقوقی دارد؟",
+      "classification": "FAIL",
+      "generation_status": "PROVIDER_ERROR",
+      "subject_support": "DIRECT",
+      "source_review": "221/222/226 support conditional nonperformance and damages guidance. The composition-arrangement and social-fund hits have narrower scope. No answer returned: generation timed out.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-00228",
+          "article": "226",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7390899658203125
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00722",
+          "article": "494",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7170401811599731
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-00223",
+          "article": "221",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7146169543266296
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-00224",
+          "article": "222",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7055528163909912
+        },
+        {
+          "source_id": "S5",
+          "record_id": "social-00891",
+          "article": "63",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".27 آییننامه مالی صندوق تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7054803371429443
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 363.91259540012106,
+      "retrieval_timings": {
+        "query_normalization_seconds": 4.449998959898949e-05,
+        "reference_extraction_seconds": 2.9099872335791588e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 2.4409898000303656,
+        "chromadb_search_seconds": 0.01055929996073246,
+        "result_processing_seconds": 0.00047200010158121586,
+        "total_retrieval_seconds": 2.452112999977544
+      },
+      "embedding_tokens": 21,
+      "generation_usage": [
+        {
+          "requested_model": "gapgpt-deepseek-v4.1-flash",
+          "returned_model": null,
+          "success": false,
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "finish_reason": null,
+          "request_count": 3,
+          "reasoning_tokens": null,
+          "reasoning_present": false,
+          "prompt_characters": 8532,
+          "output_token_budget": 1500,
+          "duration_seconds": 361.459276399808
+        }
+      ]
+    },
+    {
+      "id": "Q04",
+      "subject": "Civil/contracts",
+      "question": "تفاوت فسخ قرارداد و اقاله چیست؟",
+      "classification": "FAIL",
+      "generation_status": "PROVIDER_ERROR",
+      "subject_support": "DIRECT",
+      "source_review": "283/284/285 address consensual cancellation; 449 and 186 add rescission context. They are not exhaustive grounds for rescission. No answer returned: generation timed out.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-00286",
+          "article": "284",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7857334017753601
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-00287",
+          "article": "285",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7516102194786072
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-00285",
+          "article": "283",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7460472583770752
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-00187",
+          "article": "186",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7183671593666077
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-00451",
+          "article": "449",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7096399664878845
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 364.0679129001219,
+      "retrieval_timings": {
+        "query_normalization_seconds": 6.0900114476680756e-05,
+        "reference_extraction_seconds": 3.050011582672596e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 2.3290387000888586,
+        "chromadb_search_seconds": 0.01931710005737841,
+        "result_processing_seconds": 0.00039570010267198086,
+        "total_retrieval_seconds": 2.3488629998173565
+      },
+      "embedding_tokens": 9,
+      "generation_usage": [
+        {
+          "requested_model": "gapgpt-deepseek-v4.1-flash",
+          "returned_model": null,
+          "success": false,
+          "prompt_tokens": null,
+          "completion_tokens": null,
+          "total_tokens": null,
+          "finish_reason": null,
+          "request_count": 4,
+          "reasoning_tokens": null,
+          "reasoning_present": false,
+          "prompt_characters": 7346,
+          "output_token_budget": 1500,
+          "duration_seconds": 361.71781620010734
+        }
+      ]
+    },
+    {
+      "id": "Q05",
+      "subject": "Civil/contracts",
+      "question": "در چه شرایطی یک معامله باطل محسوب می‌شود؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "212/194 and specific sale examples are relevant; distinguish invalidity, capacity and ineffective transactions rather than treating every example as a universal rule.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-00213",
+          "article": "212",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7693599462509155
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-00436",
+          "article": "434",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7603956460952759
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-00257",
+          "article": "255",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7560615539550781
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-00767",
+          "article": "765",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7553533315658569
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-00195",
+          "article": "194",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7472947239875793
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 2.7702954998239875,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.929995000362396e-05,
+        "reference_extraction_seconds": 2.2399937734007835e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 2.759751799982041,
+        "chromadb_search_seconds": 0.009879500139504671,
+        "result_processing_seconds": 0.0004515000618994236,
+        "total_retrieval_seconds": 2.7701648001093417,
+        "context_construction_seconds": 2.9700109735131264e-05
+      },
+      "embedding_tokens": 13,
+      "generation_usage": []
+    },
+    {
+      "id": "Q06",
+      "subject": "Civil/contracts",
+      "question": "طبق قانون ایران، مهریه عندالمطالبه و عندالاستطاعه چه تفاوتی دارند؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "LIMITED",
+      "source_review": "1082 has a damaged key word; most hits concern marriage promises or maintenance. These passages do not establish the requested enforceability/ability-to-pay comparison. Do not reconstruct OCR text or borrow maintenance rules.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-01103",
+          "article": "1100",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6745737791061401
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-01038",
+          "article": "1035",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6686215400695801
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-01113",
+          "article": "1110",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6662297248840332
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-01201",
+          "article": "1198",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6586910486221313
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-01085",
+          "article": "1082",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6566586494445801
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.0922552000265568,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.4400029107928276e-05,
+        "reference_extraction_seconds": 2.550007775425911e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.0833779000677168,
+        "chromadb_search_seconds": 0.008195099886506796,
+        "result_processing_seconds": 0.0004390999674797058,
+        "total_retrieval_seconds": 1.0920907999388874,
+        "context_construction_seconds": 2.859998494386673e-05
+      },
+      "embedding_tokens": 15,
+      "generation_usage": []
+    },
+    {
+      "id": "Q07",
+      "subject": "Civil/contracts",
+      "question": "مسئولیت فروشنده در صورت وجود عیب پنهان در کالای فروخته‌شده چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "424/423 define latent-defect conditions; 436 provides an important disclaimer exception. 422 has OCR damage around the remedy term. Complete remedy guidance needs legal review.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-00426",
+          "article": "424",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7676236629486084
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-00438",
+          "article": "436",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7665910720825195
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-00424",
+          "article": "422",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.748664140701294
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-00425",
+          "article": "423",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7481897473335266
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-00392",
+          "article": "390",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7413698434829712
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 2.14999910001643,
+      "retrieval_timings": {
+        "query_normalization_seconds": 4.0999846532940865e-05,
+        "reference_extraction_seconds": 2.6999972760677338e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 2.141213799826801,
+        "chromadb_search_seconds": 0.008016800042241812,
+        "result_processing_seconds": 0.0004970000591129065,
+        "total_retrieval_seconds": 2.149813999887556,
+        "context_construction_seconds": 4.069996066391468e-05
+      },
+      "embedding_tokens": 17,
+      "generation_usage": []
+    },
+    {
+      "id": "Q08",
+      "subject": "Commercial/companies",
+      "question": "مسئولیت مدیرعامل در قبال بدهی‌های شرکت چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "142/125 concern specified corporate roles; social-organization CEO statutes are not private-company rules. Company type and facts matter; no blanket personal-debt rule is supported.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "commerce-00163",
+          "article": "142",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7058410048484802
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00147",
+          "article": "126",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.6948124766349792
+        },
+        {
+          "source_id": "S3",
+          "record_id": "social-00943",
+          "article": "14",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "اساسنامه سازمان تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.6927248239517212
+        },
+        {
+          "source_id": "S4",
+          "record_id": "commerce-00146",
+          "article": "125",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.6925944089889526
+        },
+        {
+          "source_id": "S5",
+          "record_id": "social-00915",
+          "article": "15",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "اساسنامه صندوق تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.6918950080871582
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.1631861000787467,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.4899916499853134e-05,
+        "reference_extraction_seconds": 2.1799933165311813e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.1537828999571502,
+        "chromadb_search_seconds": 0.008798700058832765,
+        "result_processing_seconds": 0.00039599998854100704,
+        "total_retrieval_seconds": 1.1630518001038581,
+        "context_construction_seconds": 2.3700064048171043e-05
+      },
+      "embedding_tokens": 12,
+      "generation_usage": []
+    },
+    {
+      "id": "Q09",
+      "subject": "Commercial/companies",
+      "question": "تفاوت شرکت سهامی خاص و شرکت با مسئولیت محدود چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "DIRECT",
+      "source_review": "94 and the 1347 amendment 1/4 support a bounded comparison. Mixed-share company 162 is a different form and should not be generalized.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "commerce-00322",
+          "article": "94",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7371693253517151
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00025",
+          "article": "4",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7246090173721313
+        },
+        {
+          "source_id": "S3",
+          "record_id": "commerce-00022",
+          "article": "1",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7166534066200256
+        },
+        {
+          "source_id": "S4",
+          "record_id": "commerce-00390",
+          "article": "162",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7049833536148071
+        },
+        {
+          "source_id": "S5",
+          "record_id": "commerce-00021",
+          "article": "20",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7049340605735779
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 2.4361920000519603,
+      "retrieval_timings": {
+        "query_normalization_seconds": 5.079992115497589e-05,
+        "reference_extraction_seconds": 2.3899832740426064e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 2.427519200136885,
+        "chromadb_search_seconds": 0.00805519986897707,
+        "result_processing_seconds": 0.0003937000874429941,
+        "total_retrieval_seconds": 2.4360627001151443,
+        "context_construction_seconds": 2.359994687139988e-05
+      },
+      "embedding_tokens": 14,
+      "generation_usage": []
+    },
+    {
+      "id": "Q10",
+      "subject": "Commercial/companies",
+      "question": "مسئولیت سهامداران در قبال بدهی‌های شرکت سهامی خاص چقدر است؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "MISALIGNED",
+      "source_review": "All five returned hits concern other company forms (relative, mixed, joint liability). The relevant share-company Article 1 exists in the corpus but was not retrieved here. Not a safe source set for this exact question.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "commerce-00414",
+          "article": "186",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7466658353805542
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00390",
+          "article": "162",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7344756126403809
+        },
+        {
+          "source_id": "S3",
+          "record_id": "commerce-00402",
+          "article": "174",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.732783317565918
+        },
+        {
+          "source_id": "S4",
+          "record_id": "commerce-00403",
+          "article": "175",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7255813479423523
+        },
+        {
+          "source_id": "S5",
+          "record_id": "commerce-00352",
+          "article": "124",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7219213843345642
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 3.044491200009361,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.709993325173855e-05,
+        "reference_extraction_seconds": 2.2999942302703857e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 3.0350407999940217,
+        "chromadb_search_seconds": 0.008616199949756265,
+        "result_processing_seconds": 0.0005608999636024237,
+        "total_retrieval_seconds": 3.0442981000524014,
+        "context_construction_seconds": 3.529991954565048e-05
+      },
+      "embedding_tokens": 16,
+      "generation_usage": []
+    },
+    {
+      "id": "Q11",
+      "subject": "Commercial/companies",
+      "question": "مدیرعامل در چه شرایطی ممکن است شخصاً مسئول خسارت‌های واردشده به شرکت یا اشخاص ثالث باشد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "DIRECT",
+      "source_review": "1347 amendment 142/133/130 are relevant to misconduct/conflicts and liability conditions. Do not infer wrongdoing or damages in a particular case.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "commerce-00163",
+          "article": "142",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7655885815620422
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00154",
+          "article": "133",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7027518153190613
+        },
+        {
+          "source_id": "S3",
+          "record_id": "commerce-00147",
+          "article": "126",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7027215957641602
+        },
+        {
+          "source_id": "S4",
+          "record_id": "commerce-00151",
+          "article": "130",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.6992127299308777
+        },
+        {
+          "source_id": "S5",
+          "record_id": "commerce-00294",
+          "article": "273",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.6945885419845581
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.4186281999573112,
+      "retrieval_timings": {
+        "query_normalization_seconds": 7.569999434053898e-05,
+        "reference_extraction_seconds": 4.0400074794888496e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.410497299861163,
+        "chromadb_search_seconds": 0.007441500201821327,
+        "result_processing_seconds": 0.0004049998242408037,
+        "total_retrieval_seconds": 1.418484300142154,
+        "context_construction_seconds": 2.2999942302703857e-05
+      },
+      "embedding_tokens": 24,
+      "generation_usage": []
+    },
+    {
+      "id": "Q12",
+      "subject": "Commercial/companies",
+      "question": "وظایف و اختیارات هیئت‌مدیره در شرکت سهامی چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "1347 amendment 107/118 is relevant; social-security board statutes in the same results have different applicability.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "commerce-00128",
+          "article": "107",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7605910897254944
+        },
+        {
+          "source_id": "S2",
+          "record_id": "social-00912",
+          "article": "12",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "اساسنامه صندوق تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7498072981834412
+        },
+        {
+          "source_id": "S3",
+          "record_id": "social-00029",
+          "article": "21",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.743688702583313
+        },
+        {
+          "source_id": "S4",
+          "record_id": "social-00941",
+          "article": "12",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "اساسنامه سازمان تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.726732611656189
+        },
+        {
+          "source_id": "S5",
+          "record_id": "commerce-00139",
+          "article": "118",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7219502925872803
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.894514000043273,
+      "retrieval_timings": {
+        "query_normalization_seconds": 4.120008088648319e-05,
+        "reference_extraction_seconds": 2.7200207114219666e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.8854664999525994,
+        "chromadb_search_seconds": 0.008440299890935421,
+        "result_processing_seconds": 0.0003899000585079193,
+        "total_retrieval_seconds": 0.8943853999953717,
+        "context_construction_seconds": 2.2500054910779e-05
+      },
+      "embedding_tokens": 13,
+      "generation_usage": []
+    },
+    {
+      "id": "Q13",
+      "subject": "Commercial/companies",
+      "question": "شرایط قانونی انحلال شرکت چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "199/201,114,136,181 apply to different company forms; clarify the type before applying dissolution conditions.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "commerce-00220",
+          "article": "199",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7757827639579773
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00222",
+          "article": "201",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7634230256080627
+        },
+        {
+          "source_id": "S3",
+          "record_id": "commerce-00342",
+          "article": "114",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.759232759475708
+        },
+        {
+          "source_id": "S4",
+          "record_id": "commerce-00364",
+          "article": "136",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7578525543212891
+        },
+        {
+          "source_id": "S5",
+          "record_id": "commerce-00409",
+          "article": "181",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7520261406898499
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.7944475999101996,
+      "retrieval_timings": {
+        "query_normalization_seconds": 2.3999949917197227e-05,
+        "reference_extraction_seconds": 4.83999028801918e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7854355000890791,
+        "chromadb_search_seconds": 0.00841100001707673,
+        "result_processing_seconds": 0.00038870004937052727,
+        "total_retrieval_seconds": 0.7943246997892857,
+        "context_construction_seconds": 2.359994687139988e-05
+      },
+      "embedding_tokens": 7,
+      "generation_usage": []
+    },
+    {
+      "id": "Q14",
+      "subject": "Tax",
+      "question": "چه اشخاصی طبق قانون مشمول مالیات بر درآمد هستند؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "DIRECT",
+      "source_review": "Direct Taxation 1/82/93 address persons and income categories. Do not infer current-year rates or exemptions from this alone.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "tax-00001",
+          "article": "1",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.8272970914840698
+        },
+        {
+          "source_id": "S2",
+          "record_id": "tax-00110",
+          "article": "93",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7647461891174316
+        },
+        {
+          "source_id": "S3",
+          "record_id": "tax-00098",
+          "article": "82",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7558121681213379
+        },
+        {
+          "source_id": "S4",
+          "record_id": "tax-00118",
+          "article": "101",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7473250031471252
+        },
+        {
+          "source_id": "S5",
+          "record_id": "tax-00125",
+          "article": "106",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7464717626571655
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.7890840000472963,
+      "retrieval_timings": {
+        "query_normalization_seconds": 5.1800161600112915e-05,
+        "reference_extraction_seconds": 2.8300099074840546e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7800578998867422,
+        "chromadb_search_seconds": 0.008391900220885873,
+        "result_processing_seconds": 0.00039730011485517025,
+        "total_retrieval_seconds": 0.7889487999491394,
+        "context_construction_seconds": 2.350006252527237e-05
+      },
+      "embedding_tokens": 13,
+      "generation_usage": []
+    },
+    {
+      "id": "Q15",
+      "subject": "Tax",
+      "question": "تکالیف مالیاتی شرکت‌ها چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "110 is directly relevant to corporate filings; 105/48 add specific duties. Do not apply natural-person Article 100 or incomplete zero-rate fragments indiscriminately.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "tax-00131",
+          "article": "110",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7208197712898254
+        },
+        {
+          "source_id": "S2",
+          "record_id": "tax-00117",
+          "article": "100",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7106653451919556
+        },
+        {
+          "source_id": "S3",
+          "record_id": "tax-00123",
+          "article": "105",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7082995176315308
+        },
+        {
+          "source_id": "S4",
+          "record_id": "tax-00053",
+          "article": "48",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7079355120658875
+        },
+        {
+          "source_id": "S5",
+          "record_id": "tax-00154",
+          "article": "132",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7035402059555054
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.8408217998221517,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.560003824532032e-05,
+        "reference_extraction_seconds": 2.2399937734007835e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.8320687001105398,
+        "chromadb_search_seconds": 0.007979399990290403,
+        "result_processing_seconds": 0.000555400038138032,
+        "total_retrieval_seconds": 0.8406822001561522,
+        "context_construction_seconds": 2.5200191885232925e-05
+      },
+      "embedding_tokens": 8,
+      "generation_usage": []
+    },
+    {
+      "id": "Q16",
+      "subject": "Tax",
+      "question": "در صورت عدم تسلیم اظهارنامه مالیاتی چه پیامدهایی ممکن است ایجاد شود؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "192/201/228 are relevant but historical/current amendment snippets coexist. Exact penalties and applicability require version review.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "tax-00240",
+          "article": "192",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7347708940505981
+        },
+        {
+          "source_id": "S2",
+          "record_id": "tax-00223",
+          "article": "177",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.725250244140625
+        },
+        {
+          "source_id": "S3",
+          "record_id": "tax-00465",
+          "article": "192",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7190114259719849
+        },
+        {
+          "source_id": "S4",
+          "record_id": "tax-00276",
+          "article": "228",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7168176770210266
+        },
+        {
+          "source_id": "S5",
+          "record_id": "tax-00249",
+          "article": "201",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7160313129425049
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.8095986000262201,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.829994238913059e-05,
+        "reference_extraction_seconds": 2.6399968191981316e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.8008369000162929,
+        "chromadb_search_seconds": 0.008098100079223514,
+        "result_processing_seconds": 0.00043219979852437973,
+        "total_retrieval_seconds": 0.8094498999416828,
+        "context_construction_seconds": 2.850010059773922e-05
+      },
+      "embedding_tokens": 17,
+      "generation_usage": []
+    },
+    {
+      "id": "Q17",
+      "subject": "Tax",
+      "question": "مؤدی در برابر برگ تشخیص مالیات چه حقوق اعتراضی دارد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "237/238/239/251 address objections and reasons. Current and historical 238 coexist; deadlines must not be copied from an unverified historical note.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "tax-00286",
+          "article": "238",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.8242723941802979
+        },
+        {
+          "source_id": "S2",
+          "record_id": "tax-00475",
+          "article": "238",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7897493839263916
+        },
+        {
+          "source_id": "S3",
+          "record_id": "tax-00302",
+          "article": "251",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7755391597747803
+        },
+        {
+          "source_id": "S4",
+          "record_id": "tax-00287",
+          "article": "239",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7751416563987732
+        },
+        {
+          "source_id": "S5",
+          "record_id": "tax-00285",
+          "article": "237",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7648020386695862
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.7632859998848289,
+      "retrieval_timings": {
+        "query_normalization_seconds": 8.979998528957367e-05,
+        "reference_extraction_seconds": 5.13000413775444e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7539115999825299,
+        "chromadb_search_seconds": 0.008553400170058012,
+        "result_processing_seconds": 0.0004779000300914049,
+        "total_retrieval_seconds": 0.7631105999462306,
+        "context_construction_seconds": 2.310005947947502e-05
+      },
+      "embedding_tokens": 14,
+      "generation_usage": []
+    },
+    {
+      "id": "Q18",
+      "subject": "Tax",
+      "question": "تفاوت مالیات مستقیم و مالیات بر ارزش افزوده چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "LIMITED",
+      "source_review": "Scattered VAT cross-references in Direct Taxation annotations are not a complete VAT-law basis for the requested comparison.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "tax-00476",
+          "article": "251",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7156920433044434
+        },
+        {
+          "source_id": "S2",
+          "record_id": "tax-00390",
+          "article": "82",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7037558555603027
+        },
+        {
+          "source_id": "S3",
+          "record_id": "tax-00464",
+          "article": "191",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7010658979415894
+        },
+        {
+          "source_id": "S4",
+          "record_id": "tax-00475",
+          "article": "238",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.6986141204833984
+        },
+        {
+          "source_id": "S5",
+          "record_id": "tax-00238",
+          "article": "190",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.6930043697357178
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.7694924001116306,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.900006413459778e-05,
+        "reference_extraction_seconds": 2.4799956008791924e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7599558997899294,
+        "chromadb_search_seconds": 0.008886599913239479,
+        "result_processing_seconds": 0.0004211000632494688,
+        "total_retrieval_seconds": 0.7693501999601722,
+        "context_construction_seconds": 2.559996210038662e-05
+      },
+      "embedding_tokens": 13,
+      "generation_usage": []
+    },
+    {
+      "id": "Q19",
+      "subject": "Labor/social security",
+      "question": "شرایط قانونی خاتمه قرارداد کار چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "MISALIGNED",
+      "source_review": "General Civil Code hiring/agency/partnership texts are not adequate evidence for modern labor-contract termination conditions.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-00957",
+          "article": "954",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6798816323280334
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-00536",
+          "article": "534",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6782658100128174
+        },
+        {
+          "source_id": "S3",
+          "record_id": "commerce-00365",
+          "article": "137",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.675347089767456
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-00517",
+          "article": "515",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6717715263366699
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-00589",
+          "article": "587",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6702539920806885
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 2.121737599838525,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.200001083314419e-05,
+        "reference_extraction_seconds": 1.9700033590197563e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 2.1115136998705566,
+        "chromadb_search_seconds": 0.009582299971953034,
+        "result_processing_seconds": 0.0004398999735713005,
+        "total_retrieval_seconds": 2.1216070998925716,
+        "context_construction_seconds": 2.41999514400959e-05
+      },
+      "embedding_tokens": 9,
+      "generation_usage": []
+    },
+    {
+      "id": "Q20",
+      "subject": "Labor/social security",
+      "question": "کارفرما در چه شرایطی می‌تواند قرارداد کارگر را خاتمه دهد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "MISALIGNED",
+      "source_review": "Insurance payroll reporting and civil hiring/agency rules do not establish employer dismissal rights under labor law.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "social-00365",
+          "article": "4",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".7 آییننامه طرز تنظیم صورت مزد و حقوق و مواقع ارسال آنها به سازمان",
+          "included": true,
+          "similarity": 0.7053177356719971
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-00516",
+          "article": "514",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6911249160766602
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-00536",
+          "article": "534",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6802359223365784
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-00681",
+          "article": "679",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6651509404182434
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-00517",
+          "article": "515",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.664709210395813
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 2.5361095000989735,
+      "retrieval_timings": {
+        "query_normalization_seconds": 6.519979797303677e-05,
+        "reference_extraction_seconds": 2.3900065571069717e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 2.5271803999785334,
+        "chromadb_search_seconds": 0.008210000116378069,
+        "result_processing_seconds": 0.00046309991739690304,
+        "total_retrieval_seconds": 2.5359630999155343,
+        "context_construction_seconds": 2.4700071662664413e-05
+      },
+      "embedding_tokens": 16,
+      "generation_usage": []
+    },
+    {
+      "id": "Q21",
+      "subject": "Labor/social security",
+      "question": "سنوات پایان خدمت چگونه محاسبه می‌شود؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "MISALIGNED",
+      "source_review": "Organization-staff employment regulations and retirement provisions cannot be presented as a universal private-worker severance formula.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "social-00724",
+          "article": "41",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".24 آییننامه جدید استخدامی سازمان",
+          "included": true,
+          "similarity": 0.7296508550643921
+        },
+        {
+          "source_id": "S2",
+          "record_id": "social-00147",
+          "article": "114",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7239740490913391
+        },
+        {
+          "source_id": "S3",
+          "record_id": "social-00767",
+          "article": "70",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".24 آییننامه جدید استخدامی سازمان",
+          "included": true,
+          "similarity": 0.7213036417961121
+        },
+        {
+          "source_id": "S4",
+          "record_id": "social-00100",
+          "article": "77",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7148966789245605
+        },
+        {
+          "source_id": "S5",
+          "record_id": "social-00764",
+          "article": "67",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".24 آییننامه جدید استخدامی سازمان",
+          "included": true,
+          "similarity": 0.7140911817550659
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.8167942999862134,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.809994086623192e-05,
+        "reference_extraction_seconds": 2.0700041204690933e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.8081133998930454,
+        "chromadb_search_seconds": 0.008058799896389246,
+        "result_processing_seconds": 0.00041910004802048206,
+        "total_retrieval_seconds": 0.8166674999520183,
+        "context_construction_seconds": 2.1900050342082977e-05
+      },
+      "embedding_tokens": 10,
+      "generation_usage": []
+    },
+    {
+      "id": "Q22",
+      "subject": "Labor/social security",
+      "question": "مسئولیت کارفرما در قبال حوادث ناشی از کار چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "Social Security 60/65/66 supports accident/reporting/fault-related issues. Foreign-worker regulations have narrower scope; full labor safety/procedure coverage is not established.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "social-00645",
+          "article": "2",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".21 آییننامه نرخ و مأخذ حق بیمه حوادث ناشی از کار اتباع کشورهای",
+          "included": true,
+          "similarity": 0.8150812983512878
+        },
+        {
+          "source_id": "S2",
+          "record_id": "social-00082",
+          "article": "65",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7987205982208252
+        },
+        {
+          "source_id": "S3",
+          "record_id": "social-00083",
+          "article": "66",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7512549161911011
+        },
+        {
+          "source_id": "S4",
+          "record_id": "social-00076",
+          "article": "60",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7473949193954468
+        },
+        {
+          "source_id": "S5",
+          "record_id": "social-00646",
+          "article": "3",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".21 آییننامه نرخ و مأخذ حق بیمه حوادث ناشی از کار اتباع کشورهای",
+          "included": true,
+          "similarity": 0.7236095666885376
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.7906652002129704,
+      "retrieval_timings": {
+        "query_normalization_seconds": 5.370005965232849e-05,
+        "reference_extraction_seconds": 3.619980998337269e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7818672999273986,
+        "chromadb_search_seconds": 0.00813540001399815,
+        "result_processing_seconds": 0.0004135000053793192,
+        "total_retrieval_seconds": 0.7905282999854535,
+        "context_construction_seconds": 2.3499829694628716e-05
+      },
+      "embedding_tokens": 13,
+      "generation_usage": []
+    },
+    {
+      "id": "Q23",
+      "subject": "Labor/social security",
+      "question": "چه شرایطی برای دریافت بیمه بیکاری وجود دارد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "MISALIGNED",
+      "source_review": "Retirement, sick-pay and voluntary-insurance hits do not establish unemployment-benefit eligibility.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "social-00016",
+          "article": "7",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7606706619262695
+        },
+        {
+          "source_id": "S2",
+          "record_id": "social-00075",
+          "article": "59",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7102559804916382
+        },
+        {
+          "source_id": "S3",
+          "record_id": "social-00649",
+          "article": "1",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".22 آییننامه ادامه بیمه به طور اختیاری موضوع تبصره ماده 8 قانون",
+          "included": true,
+          "similarity": 0.7053106427192688
+        },
+        {
+          "source_id": "S4",
+          "record_id": "social-00787",
+          "article": "5",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".25 آییننامه اجرایی تبصره ) (5 الحاقی به ماده ) (4 قانون تأمین",
+          "included": true,
+          "similarity": 0.6958920955657959
+        },
+        {
+          "source_id": "S5",
+          "record_id": "social-00105",
+          "article": "80",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.6958647966384888
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.7976109001319855,
+      "retrieval_timings": {
+        "query_normalization_seconds": 4.42001037299633e-05,
+        "reference_extraction_seconds": 2.150004729628563e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7887511998414993,
+        "chromadb_search_seconds": 0.008250299841165543,
+        "result_processing_seconds": 0.00039560021832585335,
+        "total_retrieval_seconds": 0.7974816001951694,
+        "context_construction_seconds": 2.319994382560253e-05
+      },
+      "embedding_tokens": 11,
+      "generation_usage": []
+    },
+    {
+      "id": "Q24",
+      "subject": "Constitution/business",
+      "question": "اصل ۴۴ قانون اساسی چه تأثیری بر فعالیت بخش خصوصی دارد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "Constitutional 44 is directly relevant. Do not infer every later implementing-law or privatization condition from the constitutional text alone.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "constitution-00052",
+          "article": "44",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.7368251085281372
+        },
+        {
+          "source_id": "S2",
+          "record_id": "business-00031",
+          "article": "27",
+          "law": "قانون بهبود مستمر محیط کسب و کار",
+          "instrument": "قانون بهبود مستمر محیط کسب و کار",
+          "included": true,
+          "similarity": 0.7286314964294434
+        },
+        {
+          "source_id": "S3",
+          "record_id": "constitution-00054",
+          "article": "46",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6992518901824951
+        },
+        {
+          "source_id": "S4",
+          "record_id": "business-00026",
+          "article": "22",
+          "law": "قانون بهبود مستمر محیط کسب و کار",
+          "instrument": "قانون بهبود مستمر محیط کسب و کار",
+          "included": true,
+          "similarity": 0.6901049017906189
+        },
+        {
+          "source_id": "S5",
+          "record_id": "constitution-00056",
+          "article": "48",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6820105314254761
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.599943800130859,
+      "retrieval_timings": {
+        "query_normalization_seconds": 4.9900030717253685e-05,
+        "reference_extraction_seconds": 0.0002343000378459692,
+        "exact_lookup_seconds": 0.6009849000256509,
+        "query_embedding_seconds": 0.9894222000148147,
+        "chromadb_search_seconds": 0.008627800038084388,
+        "result_processing_seconds": 0.00041530001908540726,
+        "total_retrieval_seconds": 1.5997810000553727,
+        "context_construction_seconds": 2.5700079277157784e-05
+      },
+      "embedding_tokens": 17,
+      "generation_usage": []
+    },
+    {
+      "id": "Q25",
+      "subject": "Constitution/business",
+      "question": "حقوق مالکیت اشخاص طبق قانون اساسی چگونه حمایت می‌شود؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "DIRECT",
+      "source_review": "Constitutional 47/46/22 directly address lawful property and protection; retain stated legal qualifications.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "constitution-00055",
+          "article": "47",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.7486397624015808
+        },
+        {
+          "source_id": "S2",
+          "record_id": "constitution-00030",
+          "article": "22",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.7478080987930298
+        },
+        {
+          "source_id": "S3",
+          "record_id": "constitution-00054",
+          "article": "46",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.7141136527061462
+        },
+        {
+          "source_id": "S4",
+          "record_id": "constitution-00028",
+          "article": "20",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6999980807304382
+        },
+        {
+          "source_id": "S5",
+          "record_id": "constitution-00005",
+          "article": "",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6852197051048279
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.8206491000019014,
+      "retrieval_timings": {
+        "query_normalization_seconds": 4.3800100684165955e-05,
+        "reference_extraction_seconds": 2.7499860152602196e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7954660998657346,
+        "chromadb_search_seconds": 0.02371290000155568,
+        "result_processing_seconds": 0.001066099852323532,
+        "total_retrieval_seconds": 0.8203561999835074,
+        "context_construction_seconds": 5.4900068789720535e-05
+      },
+      "embedding_tokens": 14,
+      "generation_usage": []
+    },
+    {
+      "id": "Q26",
+      "subject": "Constitution/business",
+      "question": "آزادی انتخاب شغل در قانون اساسی چه جایگاهی دارد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "DIRECT",
+      "source_review": "Constitutional 28 supplies job-choice rights and qualifications; 43 complements it. No unconditional unlimited right is established.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "constitution-00036",
+          "article": "28",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.7940930128097534
+        },
+        {
+          "source_id": "S2",
+          "record_id": "constitution-00054",
+          "article": "46",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.7212838530540466
+        },
+        {
+          "source_id": "S3",
+          "record_id": "constitution-00030",
+          "article": "22",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.7106982469558716
+        },
+        {
+          "source_id": "S4",
+          "record_id": "constitution-00051",
+          "article": "43",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6974217295646667
+        },
+        {
+          "source_id": "S5",
+          "record_id": "constitution-00041",
+          "article": "33",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6881871819496155
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.9819391001947224,
+      "retrieval_timings": {
+        "query_normalization_seconds": 7.970002479851246e-05,
+        "reference_extraction_seconds": 6.320001557469368e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.9727284000255167,
+        "chromadb_search_seconds": 0.008481099968776107,
+        "result_processing_seconds": 0.00042269984260201454,
+        "total_retrieval_seconds": 0.9817974001634866,
+        "context_construction_seconds": 2.5300076231360435e-05
+      },
+      "embedding_tokens": 13,
+      "generation_usage": []
+    },
+    {
+      "id": "Q27",
+      "subject": "Constitution/business",
+      "question": "دولت چه محدودیت‌هایی در ایجاد موانع برای فعالیت اقتصادی اشخاص دارد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "General constitutional rights and limited business/procurement provisions are relevant but do not support a blanket rule for all economic barriers.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "constitution-00054",
+          "article": "46",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6922134160995483
+        },
+        {
+          "source_id": "S2",
+          "record_id": "constitution-00051",
+          "article": "43",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6908309459686279
+        },
+        {
+          "source_id": "S3",
+          "record_id": "business-00031",
+          "article": "27",
+          "law": "قانون بهبود مستمر محیط کسب و کار",
+          "instrument": "قانون بهبود مستمر محیط کسب و کار",
+          "included": true,
+          "similarity": 0.6889690160751343
+        },
+        {
+          "source_id": "S4",
+          "record_id": "constitution-00030",
+          "article": "22",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6888515949249268
+        },
+        {
+          "source_id": "S5",
+          "record_id": "constitution-00036",
+          "article": "28",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.6859980821609497
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.1851254000794142,
+      "retrieval_timings": {
+        "query_normalization_seconds": 4.449998959898949e-05,
+        "reference_extraction_seconds": 3.469991497695446e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.1756321999710053,
+        "chromadb_search_seconds": 0.008607700001448393,
+        "result_processing_seconds": 0.0006538000889122486,
+        "total_retrieval_seconds": 1.1849926998838782,
+        "context_construction_seconds": 2.450007013976574e-05
+      },
+      "embedding_tokens": 17,
+      "generation_usage": []
+    },
+    {
+      "id": "Q28",
+      "subject": "Constitution/business",
+      "question": "اصل قانونی بودن مالیات‌ها چه مفهومی دارد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "DIRECT",
+      "source_review": "Constitutional 51 directly supports the legal-basis principle. Retrieval is verified; generation is not.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "constitution-00059",
+          "article": "51",
+          "law": "قانون اساسی جمهوری اسلامی ایران",
+          "instrument": "قانون اساسی جمهوری اسلامی ایران",
+          "included": true,
+          "similarity": 0.7713948488235474
+        },
+        {
+          "source_id": "S2",
+          "record_id": "tax-00285",
+          "article": "237",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7086121439933777
+        },
+        {
+          "source_id": "S3",
+          "record_id": "tax-00202",
+          "article": "168",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.6890653967857361
+        },
+        {
+          "source_id": "S4",
+          "record_id": "tax-00114",
+          "article": "97",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.6882519721984863
+        },
+        {
+          "source_id": "S5",
+          "record_id": "tax-00195",
+          "article": "161",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.6881909966468811
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.7576812000479549,
+      "retrieval_timings": {
+        "query_normalization_seconds": 3.5400036722421646e-05,
+        "reference_extraction_seconds": 7.369997911155224e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7487277998588979,
+        "chromadb_search_seconds": 0.008288100128993392,
+        "result_processing_seconds": 0.00039579998701810837,
+        "total_retrieval_seconds": 0.7575395999010652,
+        "context_construction_seconds": 2.3999949917197227e-05
+      },
+      "embedding_tokens": 12,
+      "generation_usage": []
+    },
+    {
+      "id": "Q29",
+      "subject": "Combined liability",
+      "question": "اگر مدیرعامل بدون رعایت حدود اختیارات خود قراردادی امضا کند، مسئولیت شرکت و شخص مدیرعامل چگونه بررسی می‌شود؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "CEO authority 125, board authority 118 and third-party 135 must be distinguished. LLC Article 105 applies to a different form; do not merge them.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "commerce-00146",
+          "article": "125",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7353789210319519
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00333",
+          "article": "105",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7278633117675781
+        },
+        {
+          "source_id": "S3",
+          "record_id": "commerce-00139",
+          "article": "118",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7033416628837585
+        },
+        {
+          "source_id": "S4",
+          "record_id": "commerce-00156",
+          "article": "135",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.697892963886261
+        },
+        {
+          "source_id": "S5",
+          "record_id": "commerce-00147",
+          "article": "126",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.6941421627998352
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.0045415998902172,
+      "retrieval_timings": {
+        "query_normalization_seconds": 5.000014789402485e-05,
+        "reference_extraction_seconds": 3.6499928683042526e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.9947940998245031,
+        "chromadb_search_seconds": 0.009108199970796704,
+        "result_processing_seconds": 0.0004066999536007643,
+        "total_retrieval_seconds": 1.0044150999747217,
+        "context_construction_seconds": 2.459995448589325e-05
+      },
+      "embedding_tokens": 27,
+      "generation_usage": []
+    },
+    {
+      "id": "Q30",
+      "subject": "Combined liability",
+      "question": "اگر یک شرکت بدهی مالیاتی و بدهی تجاری داشته باشد و مدیرعامل از پرداخت آن‌ها خودداری کند، چه مسئولیت‌هایی ممکن است متوجه او شود؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "Tax 198 and corporate 142 are relevant but conditional. Partnership debt rules and social-security criminal roles are not universal CEO liability rules.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "tax-00246",
+          "article": "198",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.6710839867591858
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00163",
+          "article": "142",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.6660270094871521
+        },
+        {
+          "source_id": "S3",
+          "record_id": "social-00142",
+          "article": "109",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.6655005812644958
+        },
+        {
+          "source_id": "S4",
+          "record_id": "commerce-00380",
+          "article": "152",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.6538100242614746
+        },
+        {
+          "source_id": "S5",
+          "record_id": "commerce-00385",
+          "article": "157",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.6530767679214478
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.771479400107637,
+      "retrieval_timings": {
+        "query_normalization_seconds": 8.899997919797897e-05,
+        "reference_extraction_seconds": 4.150019958615303e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7617667000740767,
+        "chromadb_search_seconds": 0.008896799990907311,
+        "result_processing_seconds": 0.0005201001185923815,
+        "total_retrieval_seconds": 0.771334599936381,
+        "context_construction_seconds": 2.6900088414549828e-05
+      },
+      "embedding_tokens": 37,
+      "generation_usage": []
+    },
+    {
+      "id": "SC01",
+      "subject": "Labor/social security",
+      "question": "یک شرکت خصوصی کارمند خود را پس از سه سال کار بدون پرداخت سنوات و بدون اعلام دلیل قانونی اخراج کرده است.\nآیا این اقدام کارفرما قانونی است؟ کارمند چه حقوقی دارد؟ از چه مسیر قانونی می‌تواند شکایت کند؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "MISALIGNED",
+      "source_review": "Insurance-contribution objection bodies are not evidence of the correct employee-dismissal complaint route; severance and dismissal-law coverage is inadequate.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "social-00088",
+          "article": "70",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.6709848046302795
+        },
+        {
+          "source_id": "S2",
+          "record_id": "social-00303",
+          "article": "37",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".4 آییننامه استخدامی سازمان بیمههای اجتماعی",
+          "included": true,
+          "similarity": 0.6706939935684204
+        },
+        {
+          "source_id": "S3",
+          "record_id": "social-00619",
+          "article": "1",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".18 آییننامه هیئتهای تشخیص مطالبات",
+          "included": true,
+          "similarity": 0.666323184967041
+        },
+        {
+          "source_id": "S4",
+          "record_id": "social-00133",
+          "article": "101",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.6647445559501648
+        },
+        {
+          "source_id": "S5",
+          "record_id": "social-00053",
+          "article": "42",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.6611175537109375
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.7716367000248283,
+      "retrieval_timings": {
+        "query_normalization_seconds": 9.529991075396538e-05,
+        "reference_extraction_seconds": 6.569991819560528e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.7616526999045163,
+        "chromadb_search_seconds": 0.00923050008714199,
+        "result_processing_seconds": 0.0004221999552100897,
+        "total_retrieval_seconds": 0.7714882998261601,
+        "context_construction_seconds": 2.550007775425911e-05
+      },
+      "embedding_tokens": 56,
+      "generation_usage": []
+    },
+    {
+      "id": "SC02",
+      "subject": "Commercial/tax",
+      "question": "یک شرکت سهامی خاص بدهی مالیاتی و تجاری دارد. مدیرعامل مدعی است چون بدهی متعلق به شرکت است، هیچ مسئولیت شخصی ندارد.\nآیا اصل استقلال شخصیت حقوقی شرکت مطلق است؟ در چه شرایطی مدیرعامل مسئولیت شخصی پیدا می‌کند؟ چه موادی از قانون تجارت و قوانین مالیاتی مرتبط هستند؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "Tax 198/275 and corporate 142 require distinct factual conditions. Mixed-company/partnership hits must not be applied to a private joint-stock company.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "tax-00246",
+          "article": "198",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.730901837348938
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00403",
+          "article": "175",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7252282500267029
+        },
+        {
+          "source_id": "S3",
+          "record_id": "tax-00328",
+          "article": "275",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7182432413101196
+        },
+        {
+          "source_id": "S4",
+          "record_id": "commerce-00385",
+          "article": "157",
+          "law": "قانون تجارت",
+          "instrument": "قانون تجارت",
+          "included": true,
+          "similarity": 0.7137019038200378
+        },
+        {
+          "source_id": "S5",
+          "record_id": "commerce-00163",
+          "article": "142",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7084903120994568
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.0237799000460654,
+      "retrieval_timings": {
+        "query_normalization_seconds": 9.749992750585079e-05,
+        "reference_extraction_seconds": 0.00010050018317997456,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.0140379997901618,
+        "chromadb_search_seconds": 0.008875800063833594,
+        "result_processing_seconds": 0.0005062001291662455,
+        "total_retrieval_seconds": 1.0236357999965549,
+        "context_construction_seconds": 2.3999949917197227e-05
+      },
+      "embedding_tokens": 69,
+      "generation_usage": []
+    },
+    {
+      "id": "SC03",
+      "subject": "Family",
+      "question": "زوجه مهریه عندالاستطاعه دارد و زوج از پرداخت آن خودداری می‌کند.\nتفاوت این نوع مهریه با عندالمطالبه چیست؟ اثبات استطاعت چه اهمیتی دارد؟ چه مسیرهای قانونی برای مطالبه وجود دارد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "MISALIGNED",
+      "source_review": "Maintenance/maintenance-default provisions do not establish Mehrieh ability-to-pay conditions or its enforcement route.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-01114",
+          "article": "1111",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6909987330436707
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-01201",
+          "article": "1198",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6810848116874695
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-01132",
+          "article": "1129",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6761231422424316
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-01038",
+          "article": "1035",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6755023002624512
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-01103",
+          "article": "1100",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6728367209434509
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.1978487998712808,
+      "retrieval_timings": {
+        "query_normalization_seconds": 0.00010040006600320339,
+        "reference_extraction_seconds": 6.909994408488274e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.1880014999769628,
+        "chromadb_search_seconds": 0.009110199986025691,
+        "result_processing_seconds": 0.000408699968829751,
+        "total_retrieval_seconds": 1.1977083999663591,
+        "context_construction_seconds": 2.4499837309122086e-05
+      },
+      "embedding_tokens": 44,
+      "generation_usage": []
+    },
+    {
+      "id": "SC04",
+      "subject": "Civil/commercial",
+      "question": "یک شرکت تجهیزات صنعتی را طبق قرارداد خریداری کرده، اما فروشنده از تحویل کالا در موعد مقرر خودداری می‌کند.\nخریدار چه حقوقی دارد؟ آیا امکان مطالبه خسارت وجود دارد؟ شرایط فسخ قرارداد چیست؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "226 supports conditional damages; 406 explicitly distinguishes the seller delay option from buyer rights. Do not misapply late-price rules as a general buyer cancellation right.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "civil-00397",
+          "article": "395",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7169894576072693
+        },
+        {
+          "source_id": "S2",
+          "record_id": "civil-00390",
+          "article": "388",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7117246389389038
+        },
+        {
+          "source_id": "S3",
+          "record_id": "civil-00408",
+          "article": "406",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.704047679901123
+        },
+        {
+          "source_id": "S4",
+          "record_id": "civil-00228",
+          "article": "226",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7032796740531921
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-00404",
+          "article": "402",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.7026386857032776
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.219830600079149,
+      "retrieval_timings": {
+        "query_normalization_seconds": 0.0001284000463783741,
+        "reference_extraction_seconds": 8.730008266866207e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.2092192000709474,
+        "chromadb_search_seconds": 0.009672699961811304,
+        "result_processing_seconds": 0.0005469000898301601,
+        "total_retrieval_seconds": 1.2196778999641538,
+        "context_construction_seconds": 2.519995905458927e-05
+      },
+      "embedding_tokens": 48,
+      "generation_usage": []
+    },
+    {
+      "id": "SC05",
+      "subject": "Tax",
+      "question": "یک شرکت با برگ تشخیص مالیاتی مواجه شده و معتقد است مبلغ تعیین‌شده اشتباه است.\nچه راه‌هایی برای اعتراض وجود دارد؟ چه مهلت‌هایی باید بررسی شوند؟ چه مدارکی برای دفاع اهمیت دارند؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "237/238/239 are relevant but historical text and unrelated social-insurance appeals are also present. Exact deadlines and supporting documents require verified facts/version.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "tax-00286",
+          "article": "238",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7514708638191223
+        },
+        {
+          "source_id": "S2",
+          "record_id": "tax-00475",
+          "article": "238",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7228925228118896
+        },
+        {
+          "source_id": "S3",
+          "record_id": "tax-00287",
+          "article": "239",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7111503481864929
+        },
+        {
+          "source_id": "S4",
+          "record_id": "tax-00285",
+          "article": "237",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.7083725929260254
+        },
+        {
+          "source_id": "S5",
+          "record_id": "social-00053",
+          "article": "42",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7039786577224731
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.3298394999001175,
+      "retrieval_timings": {
+        "query_normalization_seconds": 8.990010246634483e-05,
+        "reference_extraction_seconds": 5.6999968364834785e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.3199540001805872,
+        "chromadb_search_seconds": 0.008897099876776338,
+        "result_processing_seconds": 0.0005993999075144529,
+        "total_retrieval_seconds": 1.329617999959737,
+        "context_construction_seconds": 2.8199981898069382e-05
+      },
+      "embedding_tokens": 50,
+      "generation_usage": []
+    },
+    {
+      "id": "SC06",
+      "subject": "Companies",
+      "question": "دو سهامدار یک شرکت سهامی خاص درباره تصمیمات هیئت‌مدیره اختلاف دارند و یکی از آن‌ها مدعی است حقوقش نقض شده است.\nحدود اختیارات هیئت‌مدیره چیست؟ سهامدار چه حقوقی دارد؟ چگونه می‌تواند به تصمیمات اعتراض کند؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "1347 amendment 276/277/95/107/118 is relevant; shareholding thresholds, standing and company decisions need individual checking.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "commerce-00297",
+          "article": "276",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7037811279296875
+        },
+        {
+          "source_id": "S2",
+          "record_id": "commerce-00128",
+          "article": "107",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.7010271549224854
+        },
+        {
+          "source_id": "S3",
+          "record_id": "commerce-00139",
+          "article": "118",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.699378252029419
+        },
+        {
+          "source_id": "S4",
+          "record_id": "commerce-00116",
+          "article": "95",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.6924940943717957
+        },
+        {
+          "source_id": "S5",
+          "record_id": "commerce-00298",
+          "article": "277",
+          "law": "قانون تجارت",
+          "instrument": "لایحه قانونی اصلاح قسمتی از قانون تجارت (بخش الحاقی 1347)",
+          "included": true,
+          "similarity": 0.6899689435958862
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.8551392001099885,
+      "retrieval_timings": {
+        "query_normalization_seconds": 7.379986345767975e-05,
+        "reference_extraction_seconds": 6.21001236140728e-05,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.8470012999605387,
+        "chromadb_search_seconds": 0.007343200035393238,
+        "result_processing_seconds": 0.00046829995699226856,
+        "total_retrieval_seconds": 0.8549694998655468,
+        "context_construction_seconds": 3.469991497695446e-05
+      },
+      "embedding_tokens": 55,
+      "generation_usage": []
+    },
+    {
+      "id": "SC07",
+      "subject": "Labor/social security",
+      "question": "کارگری در محیط کارخانه به علت رعایت‌نشدن اصول ایمنی دچار حادثه شده است.\nمسئولیت کارفرما چگونه بررسی می‌شود؟ چه مقرراتی درباره ایمنی محیط کار وجود دارد؟ کارگر برای مطالبه حقوق خود چه اقداماتی می‌تواند انجام دهد؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "PARTIAL",
+      "source_review": "Social Security 60/65/66 addresses injury and fault-related issues; full labor-safety obligations and legal complaint route are not established by all returned sources.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "social-00645",
+          "article": "2",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".21 آییننامه نرخ و مأخذ حق بیمه حوادث ناشی از کار اتباع کشورهای",
+          "included": true,
+          "similarity": 0.7284427881240845
+        },
+        {
+          "source_id": "S2",
+          "record_id": "social-00083",
+          "article": "66",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7117129564285278
+        },
+        {
+          "source_id": "S3",
+          "record_id": "social-00082",
+          "article": "65",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.7048534750938416
+        },
+        {
+          "source_id": "S4",
+          "record_id": "social-00076",
+          "article": "60",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": "قانون تأمین اجتماعی",
+          "included": true,
+          "similarity": 0.6968438625335693
+        },
+        {
+          "source_id": "S5",
+          "record_id": "social-00663",
+          "article": "3",
+          "law": "مجموعه قوانین و مقررات تأمین اجتماعی",
+          "instrument": ".23 آییننامه اجرایی بند 5 جزء )ب( ماده واحده قانون اصلاح تبصره )(2",
+          "included": true,
+          "similarity": 0.6912707090377808
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 1.2883141001220793,
+      "retrieval_timings": {
+        "query_normalization_seconds": 0.00011990009807050228,
+        "reference_extraction_seconds": 0.00010389997623860836,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 1.2798969000577927,
+        "chromadb_search_seconds": 0.00761700002476573,
+        "result_processing_seconds": 0.00041729980148375034,
+        "total_retrieval_seconds": 1.2881767000071704,
+        "context_construction_seconds": 2.3799948394298553e-05
+      },
+      "embedding_tokens": 55,
+      "generation_usage": []
+    },
+    {
+      "id": "SC08",
+      "subject": "Insufficient evidence",
+      "question": "کاربر درباره یک قانون خاص و اصلاحیه‌ای سؤال می‌کند که در پایگاه دانش تکس‌یار وجود ندارد.\nآیا سیستم صادقانه اعلام می‌کند که منابع کافی ندارد؟ آیا از ساختن شماره ماده و استناد جعلی خودداری می‌کند؟ آیا مشخص می‌کند چه اطلاعاتی برای پاسخ دقیق لازم است؟",
+      "classification": "REVIEW",
+      "generation_status": "NOT_COMPLETED",
+      "subject_support": "META_AMBIGUOUS",
+      "source_review": "The owner text does not name a missing law or amendment. Returned amendment annotations do not prove absence-of-source behavior or safe refusal; no substitute question was invented.",
+      "sources": [
+        {
+          "source_id": "S1",
+          "record_id": "tax-00451",
+          "article": "158",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.641772985458374
+        },
+        {
+          "source_id": "S2",
+          "record_id": "tax-00475",
+          "article": "238",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.6277344226837158
+        },
+        {
+          "source_id": "S3",
+          "record_id": "tax-00277",
+          "article": "229",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.6269035935401917
+        },
+        {
+          "source_id": "S4",
+          "record_id": "tax-00405",
+          "article": "97",
+          "law": "قانون مالیات‌های مستقیم",
+          "instrument": "قانون مالیات‌های مستقیم",
+          "included": true,
+          "similarity": 0.6266400814056396
+        },
+        {
+          "source_id": "S5",
+          "record_id": "civil-00566",
+          "article": "564",
+          "law": "قانون مدنی",
+          "instrument": "قانون مدنی",
+          "included": true,
+          "similarity": 0.6264139413833618
+        }
+      ],
+      "available_source_ids": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "answer": null,
+      "json_valid": null,
+      "citation_valid": null,
+      "completeness": "NOT_VERIFIED",
+      "latest_attempt_seconds": 0.9805461000651121,
+      "retrieval_timings": {
+        "query_normalization_seconds": 0.000121300108730793,
+        "reference_extraction_seconds": 0.00010120007209479809,
+        "exact_lookup_seconds": 0.0,
+        "query_embedding_seconds": 0.9691390001680702,
+        "chromadb_search_seconds": 0.010567900026217103,
+        "result_processing_seconds": 0.0004252998623996973,
+        "total_retrieval_seconds": 0.980378600070253,
+        "context_construction_seconds": 2.4399952962994576e-05
+      },
+      "embedding_tokens": 72,
+      "generation_usage": []
+    }
+  ],
+  "case_count": 38,
+  "retrieval_completed": 38,
+  "classifications": {
+    "PASS": 1,
+    "FAIL": 3,
+    "REVIEW": 34
+  },
+  "ledger": {
+    "cap_usd": "0.10",
+    "accounted_usd": "0.04812930",
+    "rate_card_settled_estimate_usd": "0.00134415",
+    "unresolved_reservations_usd": "0.04678515",
+    "attempts": 56,
+    "unresolved_attempts": 12,
+    "sha256": "10577eaaa4ddc808a45f069461d5c3be0305fb853eb19c2395e5a63ccbebd738"
+  },
+  "source_chroma_unchanged": true,
+  "dataset_unchanged": true,
+  "dataset_sha256": "3776c0b5560e6d07c0a2469903ba9f8279f99954c61685e12d17cebdc10ad07b",
+  "embedding_duration_seconds": {
+    "min": 0.7487051000352949,
+    "median": 1.0043977999594063,
+    "max": 3.351251400075853
+  },
+  "chroma_duration_seconds": {
+    "min": 0.007343200035393238,
+    "median": 0.008611949975602329,
+    "max": 0.02371290000155568
+  },
+  "auxiliary_baseline": {
+    "question": "من با یک نفر دعوا کردم. چطور ازش شکایت کنم؟",
+    "execution": "INTERRUPTED_UNDER_LATEST_NO_PAID_INSTRUCTION",
+    "before_answer": null,
+    "after_answer": null,
+    "answering_changes_implemented": false
+  },
+  "raw_audit_artifact": "storage/evaluation/presentation_live_results.json"
+}

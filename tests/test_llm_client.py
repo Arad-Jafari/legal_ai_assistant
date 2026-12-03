@@ -19,6 +19,47 @@ def completion(content='{"ok":true}', model='qwen3.6-35b-a3b',
 
 
 class LLMClientTests(unittest.TestCase):
+    def test_alias_casefold_keeps_requested_and_returned_diagnostics_separate(self):
+        requested = 'gapgpt-deepseek-v4.1-flash'
+        for returned in ('deepseek-ai/DeepSeek-V4.1-Flash', 'DEEPSEEK-AI/DEEPSEEK-V4.1-FLASH'):
+            api = Mock()
+            api.chat_completions.return_value = completion(model=returned)
+            client = LLMClient(Settings(api_key='', llm_model=requested), api)
+            result = client.complete([{'role': 'user', 'content': 'fixture'}])
+            self.assertEqual(result.requested_model, requested)
+            self.assertEqual(result.returned_model, returned)
+            self.assertEqual(client.usage[-1]['requested_model'], requested)
+            self.assertEqual(client.usage[-1]['returned_model'], returned)
+        self.assertTrue(models_match('qwen3.6-35b-a3b', 'QWEN3.6-35B-A3B'))
+        self.assertFalse(models_match(requested, ' deepseek-ai/DeepSeek-V4.1-Flash'))
+
+    def test_missing_returned_model_fails_closed_before_content_is_accepted(self):
+        for absent_attribute in (False, True):
+            response = completion(model=None)
+            if absent_attribute:
+                del response.model
+            api = Mock()
+            api.chat_completions.return_value = response
+            client = LLMClient(Settings(api_key='', llm_model='gapgpt-deepseek-v4.1-flash'), api)
+            with self.assertRaisesRegex(ProviderError, 'Model identifier mismatch'):
+                client.complete([{'role': 'user', 'content': 'fixture'}])
+            self.assertFalse(client.usage[-1]['success'])
+            self.assertIsNone(client.usage[-1]['returned_model'])
+
+    def test_exact_hosted_deepseek_alias_does_not_accept_other_models(self):
+        self.assertTrue(models_match('gapgpt-deepseek-v4.1-flash', 'deepseek-ai/DeepSeek-V4.1-Flash'))
+        for requested, returned in [
+            ('gapgpt-deepseek-v4.1-flash', 'deepseek-ai/DeepSeek-V4.1-Pro'),
+            ('gapgpt-deepseek-v4.1-flash', 'deepseek-ai/DeepSeek-V4.1-Flash-other'),
+            ('qwen3.6-35b-a3b', 'deepseek-ai/DeepSeek-V4.1-Flash'),
+            ('unknown', 'deepseek-ai/DeepSeek-V4.1-Flash'),
+        ]:
+            self.assertFalse(models_match(requested, returned))
+        api = Mock()
+        api.chat_completions.return_value = completion(model='deepseek-ai/DeepSeek-V4.1-Flash')
+        client = LLMClient(Settings(api_key='', llm_model='gapgpt-deepseek-v4.1-flash'), api)
+        self.assertEqual(client.complete([{'role': 'user', 'content': 'fixture'}]).content, '{"ok":true}')
+
     def setUp(self):
         self.settings = Settings(api_key='')
         self.api = Mock()
@@ -30,6 +71,12 @@ class LLMClientTests(unittest.TestCase):
             _ = api.client
             factory.assert_called_once_with(api_key='fake', base_url=self.settings.base_url,
                                             timeout=120.0, max_retries=2, http_client=unittest.mock.ANY)
+
+    def test_generation_client_uses_one_attempt_even_when_env_requests_retries(self):
+        settings = Settings(api_key='', llm_max_retries=2)
+        with patch('ai.llm_client.APIClient') as factory:
+            LLMClient(settings)
+        factory.assert_called_once_with(settings, timeout=120.0, max_retries=0)
 
     def test_successful_completion_and_casefold_model(self):
         self.api.chat_completions.return_value = completion(model='Qwen3.6-35B-A3B')

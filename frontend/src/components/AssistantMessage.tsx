@@ -12,10 +12,12 @@ export function AssistantMessage({
   message,
   animate = false,
   onOpenSources,
+  onRetry,
 }: {
   message: ChatMessage
   animate?: boolean
   onOpenSources?: (sourceId?: string) => void
+  onRetry?: () => void
 }) {
   const [openSource, setOpenSource] = useState<string | null>(null)
   const sources = Array.isArray(message.sources) ? message.sources : []
@@ -61,6 +63,11 @@ export function AssistantMessage({
           {message.status_fa || STATUS_FA[message.status] || message.status}
         </div>
         <div className="whitespace-pre-wrap text-right leading-8">{renderContent(body)}</div>
+        {onRetry && (
+          <button type="button" className="btn btn-ghost mt-3 px-2 py-1 text-xs" onClick={onRetry}>
+            تلاش دوباره
+          </button>
+        )}
         {message.warnings?.length > 0 && (
           <p className="mt-3 rounded-xl border border-coin/25 bg-coin-soft px-3 py-2 text-sm text-coin">
             اعتبار، کامل بودن و آخرین اصلاحات منابع حقوقی باید با مراجع رسمی بررسی شود.

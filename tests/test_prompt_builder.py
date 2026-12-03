@@ -64,6 +64,7 @@ class PromptBuilderTests(unittest.TestCase):
         self.assertIn('omitted_source_ids', built.messages[1]['content'])
         self.assertNotIn('\n  "', built.messages[1]['content'])
         self.assertIn('civil-00011', built.messages[1]['content'])
+        self.assertIn('do not abstain only because', built.messages[1]['content'])
         self.assertEqual(built.available_source_ids, ['S1'])
         with self.assertRaises(ValueError):
             build_chat_messages('پرسش', _context(), prompt, max_input_chars=50)

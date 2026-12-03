@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ChevronDown, CreditCard, LogOut, UserRound, Wallet } from 'lucide-react'
+import { BookOpen, ChevronDown, CreditCard, LogOut, UserRound, Wallet } from 'lucide-react'
 import { useAuth } from '../hooks/useAuth'
 
 type MenuAction = {
@@ -48,6 +48,7 @@ export function AccountMenu() {
   const actions: MenuAction[] = [
     { id: 'account', label: 'حساب کاربری', to: '/account', icon: UserRound },
     { id: 'wallet', label: 'کیف پول', to: '/wallet', icon: Wallet },
+    { id: 'resources', label: 'منابع حقوقی من', to: '/resources', icon: BookOpen },
     { id: 'pricing', label: 'تعرفه‌ها و اشتراک', to: '/pricing', icon: CreditCard },
     {
       id: 'logout',

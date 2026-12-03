@@ -11,7 +11,7 @@
     "temperature": 0.2,
     "top_p": 1.0,
     "timeout_seconds": 120,
-    "max_retries": 2,
+    "max_retries": 0,
     "response_format": {"type": "json_object"},
     "reasoning_parameters": {}
   },

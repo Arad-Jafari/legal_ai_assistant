@@ -66,7 +66,12 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(settings.collection_name, 'iranian_legal_gemini_embedding_001_v3')
         self.assertEqual(settings.knowledge_version, 'v3')
         self.assertEqual(settings.llm_max_output_tokens, 4096)
+        self.assertEqual(settings.llm_max_retries, 0)
         self.assertFalse(settings.embedding_query_instruction_enabled)
+
+    def test_legacy_llm_retry_setting_defaults_to_zero_and_validates_overrides(self):
+        self.assertEqual(self.load('').llm_max_retries, 0)
+        self.assertEqual(self.load('LLM_MAX_RETRIES=2').llm_max_retries, 2)
 
     def test_llm_max_output_tokens_bounds(self):
         self.assertEqual(self.load('LLM_MAX_OUTPUT_TOKENS=4096').llm_max_output_tokens, 4096)

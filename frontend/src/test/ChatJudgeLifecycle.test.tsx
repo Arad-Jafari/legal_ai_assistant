@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
@@ -130,6 +130,42 @@ describe('ThinkingJudge request lifecycle', () => {
     expect(screen.queryByTestId('thinking-judge')).not.toBeInTheDocument()
     expect(screen.getByPlaceholderText(/سؤال حقوقی یا مالی/)).toHaveValue('سؤال ناموفق')
     expect(screen.queryByTestId('user-message')).not.toBeInTheDocument()
+  })
+
+  it('offers an explicit retry and reuses the idempotency key after a network failure', async () => {
+    const user = userEvent.setup()
+    const posts: Array<{ content: string; idempotency_key: string }> = []
+    vi.spyOn(apiMod, 'api').mockImplementation(async (path: string, options?) => {
+      if (path === '/api/v1/conversations/' && options?.method === 'POST') {
+        return {
+          id: '77777777-7777-4777-8777-777777777777',
+          title: 'گفتگوی جدید',
+          created_at: new Date().toISOString(),
+          updated_at: new Date().toISOString(),
+        }
+      }
+      if (path.includes('/messages/') && options?.method === 'POST') {
+        posts.push(options.json as { content: string; idempotency_key: string })
+        if (posts.length === 1) {
+          throw { code: 'NETWORK_ERROR', message: 'ارتباط با سرور برقرار نشد.' }
+        }
+        return { message: messageHistory[1], charged_coins: 100, wallet: { available_balance: 300 } }
+      }
+      return {}
+    })
+
+    renderChat('/chat')
+    await waitFor(() => expect(screen.getByPlaceholderText(/سؤال حقوقی یا مالی/)).toBeInTheDocument())
+    await user.type(screen.getByPlaceholderText(/سؤال حقوقی یا مالی/), 'پرسش برای تلاش مجدد')
+    await user.click(screen.getByRole('button', { name: 'ارسال سؤال' }))
+    const retryButton = await screen.findByRole('button', { name: 'تلاش دوباره' })
+    fireEvent.click(retryButton)
+
+    await waitFor(() => expect(posts).toHaveLength(2))
+    await waitFor(() => expect(screen.getByTestId('assistant-message')).toBeInTheDocument())
+    expect(posts).toHaveLength(2)
+    expect(posts[0].content).toBe(posts[1].content)
+    expect(posts[0].idempotency_key).toBe(posts[1].idempotency_key)
   })
 
   it('submits chat with getRandomValues fallback when randomUUID is unavailable', async () => {

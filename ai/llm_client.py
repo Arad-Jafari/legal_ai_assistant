@@ -1,4 +1,4 @@
-"""Qwen chat completions with response validation; no retrieval imports."""
+"""Qwen/DeepSeek chat completions with strict response validation; no retrieval imports."""
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -9,12 +9,20 @@ from config import Settings
 from ai.latency import metrics
 
 
+GENERATION_MAX_RETRIES = 0
+
+# Observed GapGPT hosted route -> exact served model identity. No family/prefix matching.
+RETURNED_MODEL_ALIASES = {
+    'gapgpt-deepseek-v4.1-flash': frozenset({'deepseek-ai/deepseek-v4.1-flash'}),
+}
+
+
 def models_match(requested: str, returned: str | None) -> bool:
-    if returned is None:
-        return True
     if not isinstance(returned, str):
         return False
-    return requested.casefold() == returned.casefold()
+    requested_id, returned_id = requested.casefold(), returned.casefold()
+    return (requested_id == returned_id
+            or returned_id in RETURNED_MODEL_ALIASES.get(requested_id, ()))
 
 
 @dataclass
@@ -36,7 +44,8 @@ class LLMClient:
     def __init__(self, settings: Settings, api: APIClient | None = None):
         self.settings = settings
         self.api = api if api is not None else APIClient(
-            settings, timeout=settings.llm_timeout, max_retries=settings.llm_max_retries,
+            # Keep generation one-shot even if a legacy environment sets retries.
+            settings, timeout=settings.llm_timeout, max_retries=GENERATION_MAX_RETRIES,
         )
         self.usage: list[dict] = []
 

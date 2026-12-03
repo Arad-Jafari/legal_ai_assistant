@@ -21,6 +21,13 @@ from ai.response_parser import parse_model_answer
 INSUFFICIENT_ANSWER = (
     'بر اساس منابع حقوقی موجود، اطلاعات کافی برای پاسخ قطعی به این سؤال در دسترس نیست.'
 )
+CRIMINAL_COVERAGE_LIMITATION = (
+    'پایگاه دانش فعلی منابع قانون مجازات و آیین دادرسی کیفری را در بر ندارد؛ '
+    'بنابراین عنوان اتهام، مجازات یا مسیر شکایت از شواهد موجود قابل تعیین نیست.'
+)
+AMBIGUOUS_CONFLICT_CLARIFICATION = (
+    'منظورتان درگیری فیزیکی، تهدید یا توهین، یا اختلاف مدنی/مالی است؟'
+)
 
 
 def _preview(text: str | None, limit: int = 400) -> str | None:
@@ -28,6 +35,16 @@ def _preview(text: str | None, limit: int = 400) -> str | None:
         return None
     text = text.strip()
     return text if len(text) <= limit else text[:limit] + '…'
+
+
+def _is_ambiguous_conflict_question(question: str) -> bool:
+    normalized = question.replace('\u064a', '\u06cc').replace('\u0643', '\u06a9')
+    conflict_terms = ('دعوا', 'درگیری', 'اختلاف')
+    specified_types = ('فیزیکی', 'ضرب و جرح', 'تهدید', 'توهین', 'مالی', 'قرارداد', 'بدهی')
+    action_terms = ('شکایت', 'پیگیری', 'چه کار کنم', 'چطور')
+    return (any(term in normalized for term in conflict_terms)
+            and any(term in normalized for term in action_terms)
+            and not any(term in normalized for term in specified_types))
 
 
 class LegalGenerator:
@@ -138,10 +155,19 @@ class LegalGenerator:
                 limitations=['Ambiguous legal reference; no single provision was selected'],
             )
         if request.evidence_status in {'NO_RESULTS', 'INSUFFICIENT_EVIDENCE'} or request.context.included_count == 0:
+            if _is_ambiguous_conflict_question(request.question):
+                return self._deterministic_response(
+                    request, 'CLARIFICATION_REQUIRED',
+                    clarification=AMBIGUOUS_CONFLICT_CLARIFICATION,
+                    limitations=[CRIMINAL_COVERAGE_LIMITATION],
+                )
+            limitations = ['No complete legal passages were available in the supplied context']
+            if any(term in request.question for term in ('ضرب و جرح', 'درگیری فیزیکی', 'تهدید', 'توهین')):
+                limitations.append(CRIMINAL_COVERAGE_LIMITATION)
             return self._deterministic_response(
                 request, 'INSUFFICIENT_EVIDENCE',
                 answer=INSUFFICIENT_ANSWER,
-                limitations=['No complete legal passages were available in the supplied context'],
+                limitations=limitations,
             )
         return None
 

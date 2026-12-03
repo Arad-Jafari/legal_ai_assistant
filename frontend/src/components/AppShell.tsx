@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { Menu, MessageSquareText, PanelLeftClose, PanelLeftOpen, Plus, Trash2, X } from 'lucide-react'
+import { BookOpen, Menu, MessageSquareText, PanelLeftClose, PanelLeftOpen, Plus, Trash2, X } from 'lucide-react'
 import { AccountMenu } from './AccountMenu'
 import { BaTaxLogo } from './BaTaxLogo'
 import { CoinBalance } from './CoinBalance'
@@ -161,6 +161,9 @@ export function AppShell({
           </button>
         </div>
 
+        <Link to="/resources" className="btn btn-ghost mx-3 mb-3 justify-start gap-2 px-2 py-2 text-sm" aria-label="منابع حقوقی من" aria-current={location.pathname === '/resources' ? 'page' : undefined} title="منابع حقوقی من" onClick={() => setMobileOpen(false)}>
+          <BookOpen size={18} aria-hidden />{!desktopCollapsed && <span>منابع حقوقی من</span>}
+        </Link>
         {!desktopCollapsed && (
           <p className="px-4 pb-2 text-xs font-medium text-text-muted">گفتگوهای اخیر</p>
         )}
@@ -218,7 +221,7 @@ export function AppShell({
         <div className="mt-auto border-t border-border p-3">
           <button
             type="button"
-            className="btn btn-ghost hidden w-full justify-start gap-2 px-2 py-2 text-sm md:inline-flex"
+            className="btn btn-ghost app-desktop-only w-full justify-start gap-2 px-2 py-2 text-sm"
             onClick={() => setCollapsed((v) => !v)}
             aria-pressed={desktopCollapsed}
             aria-label={desktopCollapsed ? 'باز کردن نوار گفتگوها' : 'جمع کردن نوار گفتگوها'}
@@ -250,14 +253,13 @@ export function AppShell({
             >
               <Menu size={20} />
             </button>
-            <CoinBalance
+            <div className="app-balance-full"><CoinBalance
               balance={balance}
               remainingMessages={remaining}
               planName={user?.plan?.name_fa}
               linkToWallet
-              className="hidden sm:inline-flex"
-            />
-            <CoinBalance balance={balance} compact linkToWallet className="sm:hidden" />
+            /></div>
+            <div className="app-balance-compact"><CoinBalance balance={balance} compact linkToWallet /></div>
             {title ? (
               <h1 className="hidden max-w-[14rem] truncate text-sm font-medium text-text-muted lg:block xl:max-w-xs">
                 {title}
@@ -277,7 +279,7 @@ export function AppShell({
                 مستندات حقوقی
               </button>
             )}
-            <Link to="/pricing" className="btn btn-ghost hidden px-2 py-1.5 text-sm md:inline-flex">
+            <Link to="/pricing" className="btn btn-ghost app-desktop-only px-2 py-1.5 text-sm">
               تعرفه‌ها
             </Link>
             <AccountMenu />

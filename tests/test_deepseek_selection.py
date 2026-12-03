@@ -18,6 +18,23 @@ MODEL = 'gapgpt-deepseek-v4.1-flash'
 
 
 class DeepSeekTests(unittest.TestCase):
+    def test_hosted_alias_keeps_json_citations_and_truncation_strict(self):
+        settings = Settings(api_key='', llm_model=MODEL)
+        api = Mock()
+        generator = LegalGenerator(settings, LLMClient(settings, api))
+        for marker, finish, expected in (
+            ('[S1]', 'stop', 'ANSWERED'),
+            ('[S999]', 'stop', 'INVALID_CITATIONS'),
+            ('[S1]', 'length', 'INCOMPLETE_GENERATION'),
+        ):
+            payload = dict(answer_status='answered', answer='پاسخ مستند ' + marker,
+                           cited_source_ids=[marker[1:-1]], limitations=[], clarification_question=None)
+            api.chat_completions.return_value = NS(model='deepseek-ai/DeepSeek-V4.1-Flash', usage=None,
+                choices=[NS(finish_reason=finish, message=NS(content=json.dumps(payload)))])
+            result = generator.generate(GenerationRequest(question='پرسش', context=_context(multi=True),
+                evidence_status='CANDIDATE_EVIDENCE_AVAILABLE', allow_generation=True))
+            self.assertEqual(result.status, expected)
+
     def test_selection_and_default(self):
         self.assertEqual(Settings(api_key='').llm_model, 'qwen3.6-35b-a3b')
         with tempfile.TemporaryDirectory() as folder:
