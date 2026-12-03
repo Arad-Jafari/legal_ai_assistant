@@ -7,10 +7,14 @@ from apps.subscriptions.models import Plan
 
 
 class Command(BaseCommand):
-    help = 'Idempotently seed BaTax Free/Pro plans and optional development coupon'
+    help = 'Idempotently seed BaTax plans and explicitly enabled development/production coupons'
 
     def add_arguments(self, parser):
-        parser.add_argument('--development', action='store_true', help='Also seed BATAX100 when enabled')
+        coupon_group = parser.add_mutually_exclusive_group()
+        coupon_group.add_argument('--development', action='store_true',
+                                  help='Also seed the development-only coupon when enabled')
+        coupon_group.add_argument('--production-coupon', action='store_true',
+                                  help='Seed the explicitly enabled production BATAX100 promotion')
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -55,3 +59,21 @@ class Command(BaseCommand):
                 ),
             )
             self.stdout.write(self.style.SUCCESS(f'Seeded development coupon {code}'))
+        if options['production_coupon']:
+            if settings.APP_ENV != 'production' or not settings.ENABLE_BATAX100_COUPON:
+                self.stderr.write('Production BATAX100 coupon is not enabled; skipping coupon seed')
+                return
+            DiscountCode.objects.update_or_create(
+                code='BATAX100',
+                defaults=dict(
+                    discount_percent=100,
+                    applicable_plan=pro,
+                    is_active=True,
+                    starts_at=None,
+                    expires_at=None,
+                    max_redemptions=None,
+                    max_redemptions_per_user=1,
+                    development_only=False,
+                ),
+            )
+            self.stdout.write(self.style.SUCCESS('Seeded production coupon BATAX100'))

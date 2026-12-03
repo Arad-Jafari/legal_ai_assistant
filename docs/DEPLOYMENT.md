@@ -95,9 +95,42 @@ Minimum production variables:
 - `DATABASE_NAME` / `DATABASE_USER` (defaults `taxyar`)
 - `APP_ENV=production`, `DEBUG=false`, `DJANGO_DEBUG=false`
 - `COOKIE_SECURE=false` until HTTPS terminates in front
+- `ENABLE_DEVELOPMENT_COUPONS=false`
+- `ENABLE_BATAX100_COUPON=false` unless intentionally enabling the production promotion
 - Optional: `OPENAI_API_KEY`, `RAG_LIVE_ENABLED` (keep `false` unless intentional paid calls)
 
 `DATABASE_HOST` is overridden by Compose to `taxyar-db`.
+
+### Explicitly enabling BATAX100 in production
+
+`ENABLE_DEVELOPMENT_COUPONS` must remain `false` in production. BATAX100 has a separate, default-off production gate. To enable it, update the VPS `.env`:
+
+```dotenv
+ENABLE_DEVELOPMENT_COUPONS=false
+ENABLE_BATAX100_COUPON=true
+```
+
+Then update and recreate the API service:
+
+```bash
+git fetch origin
+git checkout main
+git pull --ff-only origin main
+docker compose -p taxyar -f docker-compose.yml --env-file .env config --quiet
+docker compose -p taxyar -f docker-compose.yml --env-file .env up -d --build taxyar-api
+docker compose -p taxyar -f docker-compose.yml --env-file .env exec -T taxyar-api python manage.py seed_batax --production-coupon
+docker compose -p taxyar -f docker-compose.yml --env-file .env ps
+```
+
+The API entrypoint runs `seed_batax --production-coupon` when the flag is true. That idempotently creates/updates BATAX100 as an active, non-development 100% discount for the Pro plan, with no start/expiry date or global redemption cap and a one-redemption-per-user limit. Any authenticated user who has not previously redeemed it is eligible; there is no separate allowlist. Re-running the seed restores these canonical terms. Turning the flag off blocks redemption immediately, even if the coupon row remains in the database.
+
+Verify the live database read-only:
+
+```bash
+docker compose -p taxyar -f docker-compose.yml --env-file .env exec -T taxyar-api python manage.py shell -c "from apps.billing.models import DiscountCode; print(list(DiscountCode.objects.filter(code='BATAX100').values('code', 'discount_percent', 'is_active', 'development_only', 'starts_at', 'expires_at', 'max_redemptions', 'max_redemptions_per_user', 'applicable_plan__code')))"
+```
+
+With the flag disabled (the default), a seeded production BATAX100 row is rejected. Do not enable this unlimited global 100% promotion unless its distribution to eligible users is intentional.
 
 ## 5. Docker architecture and ports
 

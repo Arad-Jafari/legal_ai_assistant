@@ -68,13 +68,27 @@ export function clearPendingQuestion() {
   sessionStorage.removeItem(PENDING_KEY)
 }
 
+async function fetchApi(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init)
+  } catch (error) {
+    const timedOut = error instanceof Error && error.name === 'AbortError'
+    throw asApiError(
+      timedOut ? 'REQUEST_TIMEOUT' : 'NETWORK_ERROR',
+      timedOut
+        ? 'زمان انتظار برای پاسخ به پایان رسید. می‌توانید دوباره تلاش کنید.'
+        : 'ارتباط با سرور برقرار نشد. اتصال را بررسی کنید و دوباره تلاش کنید.',
+    )
+  }
+}
+
 function getCookie(name: string) {
   const match = document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]*)`))
   return match ? decodeURIComponent(match[1]) : null
 }
 
 async function ensureCsrf() {
-  await fetch('/api/v1/auth/csrf/', { credentials: 'include' })
+  await fetchApi('/api/v1/auth/csrf/', { credentials: 'include' })
 }
 
 async function refreshAccess(): Promise<string | null> {
@@ -82,7 +96,7 @@ async function refreshAccess(): Promise<string | null> {
     refreshPromise = (async () => {
       await ensureCsrf()
       const csrf = getCookie('csrftoken')
-      const res = await fetch('/api/v1/auth/refresh/', {
+      const res = await fetchApi('/api/v1/auth/refresh/', {
         method: 'POST',
         credentials: 'include',
         headers: {
@@ -118,7 +132,7 @@ export async function api<T>(
     const csrf = getCookie('csrftoken')
     if (csrf) finalHeaders.set('X-CSRFToken', csrf)
   }
-  const res = await fetch(path, {
+  const res = await fetchApi(path, {
     ...rest,
     credentials: 'include',
     headers: finalHeaders,
@@ -129,7 +143,12 @@ export async function api<T>(
     if (token) return api<T>(path, { ...options, retry: false })
   }
   const text = await res.text()
-  const data = text ? JSON.parse(text) : null
+  let data: unknown
+  try {
+    data = text ? JSON.parse(text) : null
+  } catch {
+    throw asApiError('INVALID_RESPONSE', 'پاسخ سرور قابل پردازش نبود. لطفاً دوباره تلاش کنید.')
+  }
   if (!res.ok) {
     throw (data || {
       code: 'ERROR',

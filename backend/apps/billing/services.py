@@ -19,6 +19,10 @@ class BillingError(Exception):
 
 
 def preview_checkout(user, *, plan_code: str, coupon_code: str | None = None) -> dict:
+    if not isinstance(plan_code, str):
+        raise BillingError('PLAN_NOT_FOUND', 'پلن انتخاب‌شده یافت نشد.')
+    if coupon_code is not None and not isinstance(coupon_code, str):
+        raise BillingError('INVALID_COUPON', 'کد تخفیف باید به‌صورت متن ارسال شود.')
     plan = Plan.objects.filter(code=plan_code, is_active=True).first()
     if plan is None:
         raise BillingError('PLAN_NOT_FOUND', 'پلن انتخاب‌شده یافت نشد.')
@@ -56,7 +60,11 @@ def _validate_coupon(user, *, coupon_code: str, plan: Plan, for_update: bool = F
     coupon = qs.filter(code=code).first()
     if coupon is None or not coupon.is_active:
         raise BillingError('INVALID_COUPON', 'کد تخفیف معتبر نیست.')
+    if not 0 <= coupon.discount_percent <= 100:
+        raise BillingError('INVALID_COUPON', 'تنظیمات این کد تخفیف معتبر نیست.')
     if coupon.development_only and not settings.ENABLE_DEVELOPMENT_COUPONS:
+        raise BillingError('COUPON_DISABLED', 'این کد تخفیف در محیط فعلی فعال نیست.')
+    if coupon.code == 'BATAX100' and not coupon.development_only and not settings.ENABLE_BATAX100_COUPON:
         raise BillingError('COUPON_DISABLED', 'این کد تخفیف در محیط فعلی فعال نیست.')
     if coupon.applicable_plan_id != plan.id:
         raise BillingError('COUPON_PLAN_MISMATCH', 'این کد تخفیف برای پلن انتخاب‌شده قابل استفاده نیست.')
@@ -67,6 +75,8 @@ def _validate_coupon(user, *, coupon_code: str, plan: Plan, for_update: bool = F
         raise BillingError('COUPON_EXPIRED', 'اعتبار این کد تخفیف به پایان رسیده است.')
     if CouponRedemption.objects.filter(user=user, discount_code=coupon).exists():
         raise BillingError('COUPON_ALREADY_USED', 'شما قبلاً از این کد تخفیف استفاده کرده‌اید.')
+    if coupon.max_redemptions_per_user < 1:
+        raise BillingError('COUPON_LIMIT_PER_USER', 'سقف استفاده شما از این کد تکمیل شده است.')
     if coupon.max_redemptions is not None and coupon.redemptions.count() >= coupon.max_redemptions:
         raise BillingError('COUPON_LIMIT', 'سقف استفاده از این کد تکمیل شده است.')
     return coupon
@@ -74,8 +84,25 @@ def _validate_coupon(user, *, coupon_code: str, plan: Plan, for_update: bool = F
 
 @transaction.atomic
 def create_order(user, *, plan_code: str, coupon_code: str | None, idempotency_key: str) -> Order:
+    if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 128:
+        raise BillingError('INVALID_REQUEST', 'کلید یکتای سفارش معتبر نیست.')
+    if not isinstance(plan_code, str):
+        raise BillingError('PLAN_NOT_FOUND', 'پلن انتخاب‌شده یافت نشد.')
+    if coupon_code is not None and not isinstance(coupon_code, str):
+        raise BillingError('INVALID_COUPON', 'کد تخفیف باید به‌صورت متن ارسال شود.')
+    requested_coupon = coupon_code.strip().upper() if coupon_code else None
+
+    # Serialize order creation/replay per user so a concurrent duplicate cannot
+    # create a second order before the idempotency constraint is reached.
+    user.__class__.objects.select_for_update().get(pk=user.pk)
     existing = Order.objects.filter(user=user, idempotency_key=idempotency_key).first()
     if existing:
+        existing_coupon = existing.discount_code.code if existing.discount_code_id else None
+        if (existing.plan.code != plan_code or existing_coupon != requested_coupon):
+            raise BillingError(
+                'IDEMPOTENCY_CONFLICT',
+                'این کلید درخواست قبلاً برای پلن یا کد تخفیف دیگری استفاده شده است.',
+            )
         return existing
     preview = preview_checkout(user, plan_code=plan_code, coupon_code=coupon_code)
     plan = Plan.objects.get(code=plan_code)

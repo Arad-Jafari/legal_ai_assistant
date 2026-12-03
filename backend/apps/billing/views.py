@@ -68,7 +68,7 @@ class OrderListCreateView(APIView):
         except BillingError as error:
             return Response(
                 {'code': error.code, 'message': error.message, 'details': error.details},
-                status=400,
+                status=409 if error.code == 'IDEMPOTENCY_CONFLICT' else 400,
             )
         return Response({
             'id': str(order.id),
