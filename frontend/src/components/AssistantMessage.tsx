@@ -62,14 +62,14 @@ export function AssistantMessage({
         <div className="mb-2 text-xs text-text-muted">
           {message.status_fa || STATUS_FA[message.status] || message.status}
         </div>
-        <div className="whitespace-pre-wrap text-right leading-8">{renderContent(body)}</div>
+        <div className="assistant-answer whitespace-pre-wrap text-right leading-8">{renderContent(body)}</div>
         {onRetry && (
           <button type="button" className="btn btn-ghost mt-3 px-2 py-1 text-xs" onClick={onRetry}>
             تلاش دوباره
           </button>
         )}
         {message.warnings?.length > 0 && (
-          <p className="mt-3 rounded-xl border border-coin/25 bg-coin-soft px-3 py-2 text-sm text-coin">
+          <p className="legal-disclaimer mt-3 rounded-xl border border-coin/25 bg-coin-soft px-3 py-2 text-sm text-coin" role="note">
             اعتبار، کامل بودن و آخرین اصلاحات منابع حقوقی باید با مراجع رسمی بررسی شود.
           </p>
         )}

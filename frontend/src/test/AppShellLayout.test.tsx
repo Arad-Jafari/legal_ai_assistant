@@ -63,4 +63,30 @@ describe('AppShell layout', () => {
     await user.click(toggle)
     expect(screen.getByTestId('conversation-sidebar').className).not.toContain('app-sidebar-collapsed')
   })
+
+  it('opens the mobile conversation drawer and closes it from backdrop or Escape', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <AppShell>
+          <div>محتوا</div>
+        </AppShell>
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => expect(screen.getByLabelText('منوی گفتگوها')).toHaveAttribute('aria-expanded', 'false'))
+    const trigger = screen.getByLabelText('منوی گفتگوها')
+    await user.click(trigger)
+    expect(screen.getByTestId('conversation-sidebar').className).toContain('app-sidebar-mobile-open')
+    expect(screen.getByRole('dialog', { name: 'فهرست گفتگوها' })).toBeInTheDocument()
+    expect(screen.getByLabelText('گفتگوی جدید')).toHaveFocus()
+    await user.keyboard('{Escape}')
+    expect(screen.getByTestId('conversation-sidebar').className).not.toContain('app-sidebar-mobile-open')
+    expect(trigger).toHaveFocus()
+
+    await user.click(trigger)
+    await user.click(screen.getByLabelText('بستن فهرست گفتگوها'))
+    expect(screen.getByTestId('conversation-sidebar').className).not.toContain('app-sidebar-mobile-open')
+    expect(trigger).toHaveFocus()
+  })
 })

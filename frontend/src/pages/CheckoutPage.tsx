@@ -100,7 +100,7 @@ export function CheckoutPage() {
 
   return (
     <AppShell title="تسویه و ارتقا">
-      <main className="page-enter mx-auto max-w-lg px-4 py-12" dir="rtl">
+      <main className="checkout-page page-enter mx-auto max-w-lg px-4 py-12" dir="rtl">
         <h1 className="mb-6 text-2xl font-bold">فعال‌سازی پلن حرفه‌ای</h1>
         {preview && (
           <div className="card-interactive space-y-3 p-6 text-sm">
@@ -113,7 +113,7 @@ export function CheckoutPage() {
             {preview.payment_note_fa && <p className="text-danger">{preview.payment_note_fa}</p>}
           </div>
         )}
-        <div className="mt-4 flex gap-2">
+        <div className="checkout-coupon-row mt-4 flex gap-2">
           <input
             value={coupon}
             onChange={(e) => {
@@ -128,9 +128,9 @@ export function CheckoutPage() {
             disabled={loading}
             placeholder="کد تخفیف خود را وارد کنید"
             aria-label="کد تخفیف"
-            className="flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 transition-colors duration-200 focus:border-accent"
+            className="min-w-0 flex-1 rounded-xl border border-border bg-surface px-3 py-2.5 transition-colors duration-200 focus:border-accent"
           />
-          <button type="button" disabled={previewLoading || loading} onClick={() => void loadPreview(coupon)} className="btn btn-outline px-4">
+          <button type="button" disabled={previewLoading || loading} onClick={() => void loadPreview(coupon)} className="btn btn-outline shrink-0 px-4">
             {previewLoading ? 'در حال بررسی...' : 'اعمال کد'}
           </button>
         </div>

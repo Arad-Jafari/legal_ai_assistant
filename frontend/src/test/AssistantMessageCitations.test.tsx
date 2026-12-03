@@ -45,4 +45,18 @@ describe('AssistantMessage legal references', () => {
     expect(screen.getByText(/صفحه منبع: ۱۰/)).toBeInTheDocument()
     expect(screen.getByText(/شناسه ارجاع/)).toBeInTheDocument()
   })
+
+  it('keeps long RTL answers and isolated citations in the answer and separates the disclaimer', () => {
+    const longAnswer: ChatMessage = {
+      ...message,
+      content: `۱. این پیوند بسیار طولانی باید بدون ایجاد سرریز افقی بپیچد: ${'legal-reference-'.repeat(30)} [S1]\n۲. متن فارسی ادامه دارد.`,
+    }
+    render(<AssistantMessage message={longAnswer} />)
+
+    const answer = screen.getByTestId('assistant-message').querySelector('.assistant-answer')
+    expect(answer).toHaveClass('assistant-answer')
+    expect(screen.getByRole('button', { name: 'منبع S1' })).toHaveClass('ltr-isolate')
+    expect(screen.getByRole('note')).toHaveClass('legal-disclaimer')
+    expect(screen.getAllByText('پاسخ داده شد')).toHaveLength(1)
+  })
 })

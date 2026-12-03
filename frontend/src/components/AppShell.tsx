@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { BookOpen, Menu, MessageSquareText, PanelLeftClose, PanelLeftOpen, Plus, Trash2, X } from 'lucide-react'
 import { AccountMenu } from './AccountMenu'
@@ -38,6 +38,9 @@ export function AppShell({
   const [listError, setListError] = useState('')
   const [conversationsLoading, setConversationsLoading] = useState(true)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const mobileMenuTriggerRef = useRef<HTMLButtonElement>(null)
+  const mobileNewChatRef = useRef<HTMLButtonElement>(null)
+  const mobileSidebarRef = useRef<HTMLElement>(null)
   const [collapsed, setCollapsed] = useState(() => {
     try {
       return localStorage.getItem(SIDEBAR_KEY) === '1'
@@ -49,6 +52,11 @@ export function AppShell({
   const activeId = location.pathname.startsWith('/chat/')
     ? location.pathname.slice('/chat/'.length).split('/')[0]
     : undefined
+
+  const closeMobileSidebar = useCallback(() => {
+    if (mobileOpen) mobileMenuTriggerRef.current?.focus()
+    setMobileOpen(false)
+  }, [mobileOpen])
 
   const loadConversations = useCallback(async () => {
     setConversationsLoading(true)
@@ -88,12 +96,34 @@ export function AppShell({
 
   useEffect(() => {
     if (!mobileOpen) return
+    mobileNewChatRef.current?.focus()
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setMobileOpen(false)
+      if (e.key === 'Escape') {
+        closeMobileSidebar()
+        return
+      }
+      if (e.key !== 'Tab') return
+
+      const focusable = Array.from(
+        mobileSidebarRef.current?.querySelectorAll<HTMLElement>(
+          'a[href], button:not(:disabled)',
+        ) || [],
+      ).filter((element) => element.getClientRects().length > 0)
+      const first = focusable[0]
+      const last = focusable[focusable.length - 1]
+      if (!first || !last) return
+
+      if (e.shiftKey && (document.activeElement === first || !mobileSidebarRef.current?.contains(document.activeElement))) {
+        e.preventDefault()
+        last.focus()
+      } else if (!e.shiftKey && (document.activeElement === last || !mobileSidebarRef.current?.contains(document.activeElement))) {
+        e.preventDefault()
+        first.focus()
+      }
     }
     document.addEventListener('keydown', onKey)
     return () => document.removeEventListener('keydown', onKey)
-  }, [mobileOpen])
+  }, [closeMobileSidebar, mobileOpen])
 
   const removeConversation = async (id: string) => {
     if (!window.confirm('آیا از حذف این گفتگو مطمئن هستید؟')) return
@@ -113,12 +143,16 @@ export function AppShell({
           type="button"
           className="sidebar-backdrop fixed inset-0 z-40 md:hidden"
           aria-label="بستن فهرست گفتگوها"
-          onClick={() => setMobileOpen(false)}
+          onClick={closeMobileSidebar}
         />
       )}
 
       <aside
         className={`app-sidebar ${mobileOpen ? 'app-sidebar-mobile-open' : ''} ${desktopCollapsed ? 'app-sidebar-collapsed' : ''}`}
+        id="conversation-sidebar"
+        ref={mobileSidebarRef}
+        role={mobileOpen ? 'dialog' : undefined}
+        aria-modal={mobileOpen ? true : undefined}
         aria-label="فهرست گفتگوها"
         data-testid="conversation-sidebar"
         style={{ direction: 'rtl' }}
@@ -127,7 +161,7 @@ export function AppShell({
           <Link
             to="/chat"
             className="flex min-w-0 items-center gap-2"
-            onClick={() => setMobileOpen(false)}
+            onClick={closeMobileSidebar}
             aria-label="تکس یار — صفحه گفتگو"
           >
             <BaTaxLogo size={36} />
@@ -139,7 +173,7 @@ export function AppShell({
             type="button"
             className="btn btn-ghost app-mobile-only p-1.5"
             aria-label="بستن"
-            onClick={() => setMobileOpen(false)}
+            onClick={closeMobileSidebar}
           >
             <X size={18} />
           </button>
@@ -148,9 +182,10 @@ export function AppShell({
         <div className="px-3 pb-3">
           <button
             type="button"
+            ref={mobileNewChatRef}
             onClick={() => {
               navigate('/chat')
-              setMobileOpen(false)
+              closeMobileSidebar()
             }}
             className={`btn btn-primary w-full ${desktopCollapsed ? 'px-2 py-2.5' : 'px-3 py-2.5 text-sm'}`}
             aria-label="گفتگوی جدید"
@@ -161,7 +196,7 @@ export function AppShell({
           </button>
         </div>
 
-        <Link to="/resources" className="btn btn-ghost mx-3 mb-3 justify-start gap-2 px-2 py-2 text-sm" aria-label="منابع حقوقی من" aria-current={location.pathname === '/resources' ? 'page' : undefined} title="منابع حقوقی من" onClick={() => setMobileOpen(false)}>
+        <Link to="/resources" className="btn btn-ghost mx-3 mb-3 justify-start gap-2 px-2 py-2 text-sm" aria-label="منابع حقوقی من" aria-current={location.pathname === '/resources' ? 'page' : undefined} title="منابع حقوقی من" onClick={closeMobileSidebar}>
           <BookOpen size={18} aria-hidden />{!desktopCollapsed && <span>منابع حقوقی من</span>}
         </Link>
         {!desktopCollapsed && (
@@ -198,7 +233,7 @@ export function AppShell({
                 title={c.title}
                 onClick={() => {
                   navigate(`/chat/${c.id}`)
-                  setMobileOpen(false)
+                  closeMobileSidebar()
                 }}
               >
                 <MessageSquareText size={14} className="shrink-0 text-text-muted" aria-hidden />
@@ -234,7 +269,7 @@ export function AppShell({
             <Link
               to="/privacy"
               className="btn btn-ghost mt-1 w-full justify-start px-2 py-2 text-sm"
-              onClick={() => setMobileOpen(false)}
+              onClick={closeMobileSidebar}
             >
               حریم خصوصی
             </Link>
@@ -249,6 +284,9 @@ export function AppShell({
               type="button"
               className="btn btn-ghost app-mobile-only p-2"
               aria-label="منوی گفتگوها"
+              aria-expanded={mobileOpen}
+              aria-controls="conversation-sidebar"
+              ref={mobileMenuTriggerRef}
               onClick={() => setMobileOpen(true)}
             >
               <Menu size={20} />
@@ -271,12 +309,14 @@ export function AppShell({
             {showSourcesToggle && (
               <button
                 type="button"
-                className={`btn btn-outline px-2.5 py-1.5 text-xs sm:text-sm ${sourcesOpen ? 'border-accent bg-accent-soft' : ''}`}
+                className={`btn btn-outline app-sources-toggle px-2.5 py-1.5 text-xs sm:text-sm ${sourcesOpen ? 'border-accent bg-accent-soft' : ''}`}
                 onClick={onToggleSources}
                 aria-pressed={sourcesOpen}
+                aria-label="باز کردن پنل مستندات حقوقی"
                 data-testid="sources-panel-toggle"
               >
-                مستندات حقوقی
+                <BookOpen size={16} aria-hidden />
+                <span className="app-sources-toggle-label">مستندات حقوقی</span>
               </button>
             )}
             <Link to="/pricing" className="btn btn-ghost app-desktop-only px-2 py-1.5 text-sm">

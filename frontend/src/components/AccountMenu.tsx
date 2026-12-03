@@ -18,7 +18,14 @@ export function AccountMenu() {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const itemRefs = useRef<Array<HTMLAnchorElement | HTMLButtonElement | null>>([])
+  const focusFirstItemOnOpen = useRef(false)
   const menuId = useId()
+
+  useEffect(() => {
+    if (!open || !focusFirstItemOnOpen.current) return
+    focusFirstItemOnOpen.current = false
+    itemRefs.current[0]?.focus()
+  }, [open])
 
   useEffect(() => {
     if (!open) return
@@ -102,8 +109,8 @@ export function AccountMenu() {
         onKeyDown={(e) => {
           if (e.key === 'ArrowDown' || e.key === 'Enter' || e.key === ' ') {
             e.preventDefault()
+            focusFirstItemOnOpen.current = true
             setOpen(true)
-            requestAnimationFrame(() => focusItem(0))
           }
         }}
       >

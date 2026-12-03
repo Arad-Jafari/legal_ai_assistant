@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { X } from 'lucide-react'
 import type { Source } from '../types'
 import { formatSourceHeadline, formatSourcePage } from '../lib/legalReferences'
@@ -17,6 +18,28 @@ export function LegalSourcesPanel({
   onClose,
   onSelectSource,
 }: Props) {
+  const onCloseRef = useRef(onClose)
+
+  useEffect(() => {
+    onCloseRef.current = onClose
+  }, [onClose])
+
+  useEffect(() => {
+    if (!open) return
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        onCloseRef.current()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('keydown', onKeyDown)
+      previousFocus?.focus()
+    }
+  }, [open])
+
   if (!open) return null
 
   const focused = sources.find((s) => s.source_id === focusedSourceId) || sources[0]
