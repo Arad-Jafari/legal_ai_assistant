@@ -89,40 +89,7 @@ Required for Docker/production (no secrets in Git): `DJANGO_SECRET_KEY`, `DATABA
 | API container (Gunicorn) | **8000** (internal) |
 | Database | **5432** (internal only) |
 
-Do not use host `3000` (BrandHub) or `8080` (Tivan).
 
-## Data
-
-Named Docker volumes (survive `down`, destroyed by `down -v`):
-
-- `taxyar_postgres_data` — PostgreSQL
-- `taxyar_chroma_data` — Chroma / RAG embeddings
-
-RAG corpora are not in Git. Restore or ingest Chroma on a fresh VPS before expecting production RAG.
-
-## Deployment
-
-```text
-git pull origin main
-docker compose -p taxyar -f docker-compose.yml --env-file .env build
-docker compose -p taxyar -f docker-compose.yml --env-file .env up -d
-```
-
-Migrations/collectstatic run via `taxyar-api` entrypoint on start. Details: `docs/DEPLOYMENT.md`.
-
-## Rollback
-
-On the VPS clone, check out a known-good commit on `main`, rebuild, and `up -d` **without** removing volumes:
-
-```bash
-cd /var/www/taxyar
-git log --oneline -10
-git checkout <good-commit-sha>
-docker compose -p taxyar -f docker-compose.yml --env-file .env up -d --build
-curl -fsS http://127.0.0.1:3100/api/health/live/
-```
-
-Then return to latest with `git checkout main && git pull origin main` and redeploy the same way.
 
 ## Brand
 
